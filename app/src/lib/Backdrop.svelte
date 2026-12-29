@@ -1,12 +1,19 @@
 <script lang="ts">
   /* 整幅画就是那个生命：实时流动、呼吸、偏向你。不画任何点、线、形状。 */
   import { onMount } from 'svelte';
-  import { app } from './state.svelte';
+  import { app, enter } from './state.svelte';
   import { summons, arrived, film } from './assets';
 
   let canvas: HTMLCanvasElement;
   let video = $state<HTMLVideoElement>();
   let fallback = $state(false);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let calm = $state(motion.matches);
+  onMount(() => {
+    const update = () => { calm = motion.matches; };
+    motion.addEventListener('change', update);
+    return () => motion.removeEventListener('change', update);
+  });
 
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const FS = `precision mediump float;
@@ -45,9 +52,14 @@
   }`;
 
   onMount(() => {
+    if (calm) { fallback = true; return; }
+    try { return startCanvas(); }
+    catch { fallback = true; }
+  });
+
+  function startCanvas() {
     const gl = canvas.getContext('webgl', { antialias: false });
     if (!gl) { fallback = true; return; }
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const prog = gl.createProgram()!;
     for (const [type, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]] as const) {
       const sh = gl.createShader(type)!;
@@ -64,6 +76,7 @@
     [summons, arrived].forEach((url, unit) => {
       const tex = gl.createTexture();
       const image = new Image();
+      image.onerror = () => (fallback = true);
       image.onload = () => {
         gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
@@ -84,19 +97,21 @@
 
     const draw = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05); last = now;
-      if (!calm) t += dt;
+      if (fallback || gl.isContextLost()) { fallback = true; return; }
+      if (calm) { raf = requestAnimationFrame(draw); return; }
+      t += dt;
       const ease = (from: number, to: number, speed: number) => from + (to - from) * Math.min(1, dt * speed);
       const here = app.arrived || !app.first;
       if (app.arrived && burstAt < 0) burstAt = now;
       if (!here) burstAt = -1;
       const since = burstAt < 0 ? -1 : (now - burstAt) / 1000;
-      const burst = !calm && since >= 0 && since < 7 ? Math.sin((since / 7) * Math.PI) ** 2 : 0;
+      const burst = since >= 0 && since < 7 ? Math.sin((since / 7) * Math.PI) ** 2 : 0;
       cur.mixv = ease(cur.mixv, here ? 1 : 0, here ? 0.55 : 3);
       cur.level = ease(cur.level, app.level, 1.3);
       cur.energy = ease(cur.energy, app.speaking ? 0.8 + 0.2 * Math.sin(now / 110) : app.calling ? 0.55 : 0, 3);
-      cur.dim = ease(cur.dim, app.link === 'ok' ? 0 : app.link === 'rest' ? 0.75 : 0.9, 1.2);
-      cur.gray = ease(cur.gray, app.link === 'off' ? 0.85 : 0, 1.2);
-      cur.x = ease(cur.x, calm ? 0 : px, 1.4); cur.y = ease(cur.y, calm ? 0 : py, 1.4);
+      cur.dim = ease(cur.dim, app.profile.rest ? 0.75 : 0, 1.2);
+      cur.gray = ease(cur.gray, app.profile.rest ? 0.5 : 0, 1.2);
+      cur.x = ease(cur.x, px, 1.4); cur.y = ease(cur.y, py, 1.4);
 
       const scale = Math.min(devicePixelRatio || 1, 1.5);
       const W = Math.round(canvas.clientWidth * scale), H = Math.round(canvas.clientHeight * scale);
@@ -110,19 +125,52 @@
     };
     raf = requestAnimationFrame(draw);
     return () => { cancelAnimationFrame(raf); removeEventListener('pointermove', move); };
-  });
+  }
 
   // 有影片时，破开的那一刻播影片，播完停在末帧，随后溶回实时流动的画。
   let filming = $state(false);
   $effect(() => {
-    if (app.arrived && video) { filming = true; video.currentTime = 0; video.play().catch(() => (filming = false)); }
+    if (!app.arrived) return;
+    if (!video || calm) { enter(); return; }
+    const player = video;
+    let active = true;
+    // The film itself is just over eight seconds. Only time out a stalled
+    // player, so normal playback and a slow start both get the final frame.
+    let stalled: ReturnType<typeof setTimeout>;
+    let lastTime = -1;
+    function progress() {
+      if (!active || player.currentTime === lastTime) return;
+      lastTime = player.currentTime;
+      clearTimeout(stalled);
+      stalled = setTimeout(() => { if (active) enter(); }, 5000);
+    }
+    player.addEventListener('timeupdate', progress);
+    progress();
+    async function play() {
+      try {
+        player.currentTime = 0;
+        await player.play();
+        if (active) filming = true;
+      } catch {
+        if (active) enter();
+      }
+    }
+    void play();
+    return () => {
+      active = false;
+      clearTimeout(stalled);
+      player.removeEventListener('timeupdate', progress);
+      filming = false;
+      player.pause();
+    };
   });
 </script>
 
 <div class="bg" aria-hidden="true">
-  {#if fallback}<img src={app.first && !app.arrived ? summons : arrived} alt="" style:filter="brightness({0.1 + 0.9 * app.level})" />{/if}
-  <canvas bind:this={canvas}></canvas>
-  {#if film}<video bind:this={video} src={film} muted playsinline preload="auto" class:on={filming} onended={() => (filming = false)} onerror={() => (filming = false)}></video>{/if}
+  {#if fallback || calm}<img src={app.first && !app.arrived ? summons : arrived} alt="" style:filter="brightness({(0.1 + 0.9 * app.level) * (app.profile.rest ? 0.6 : 1)})" />{/if}
+  <canvas bind:this={canvas} hidden={fallback || calm}></canvas>
+  {#if film}<video bind:this={video} src={film} muted playsinline preload="auto" class={{ on: filming }}
+    onended={() => { if (app.arrived) enter(); }} onerror={() => { if (app.arrived) enter(); }}></video>{/if}
   <div class="shade"></div>
 </div>
 
@@ -131,5 +179,8 @@
   img, canvas, video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%; }
   video { opacity: 0; transition: opacity 2.4s ease; pointer-events: none; }
   video.on { opacity: 1; transition-duration: 0.9s; }
-  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, #0b0911d9 0%, #0b091194 34%, transparent 64%), linear-gradient(0deg, #0b0911a0, transparent 28%); }
+  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, #0b0911de 0%, #0b0911a8 36%, transparent 68%), linear-gradient(0deg, #0b0911c7, transparent 36%); }
+  @media (max-width: 980px) {
+    .shade { background: linear-gradient(90deg, #0b0911dc, #0b091194), linear-gradient(0deg, #0b0911b0, transparent 42%); }
+  }
 </style>

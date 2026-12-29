@@ -17,6 +17,8 @@ dist/
 .limen/
 .limen-*/
 config.json
+limen.json
+preview.json
 private/
 exports/
 coverage/

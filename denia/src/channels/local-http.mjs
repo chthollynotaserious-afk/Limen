@@ -4,6 +4,15 @@ import {once} from 'node:events';
 
 export const surfaces=Object.freeze(['ADMIN','APP','TOOLS','CALL','WAKE','ONEBOT','CONSOLE','VISUAL']);
 
+export function acceptsLoopback(req,port,admin=false) {
+  const host='127.0.0.1:'+port;
+  const origin=req.headers.origin;
+  const blocked=Object.keys(req.headers).some(k=>/^(?:x-agent-token|x-agent-call|forwarded|x-forwarded-.*|x-original-url|x-rewrite-url)$/.test(k));
+  return !(req.headers.host!==host || req.headersDistinct.host?.length!==1 || blocked ||
+      (origin!==undefined && (!admin || origin!=='http://'+host || req.headersDistinct.origin.length!==1)) ||
+      (req.headers['sec-fetch-site'] && !['none','same-origin'].includes(req.headers['sec-fetch-site'])));
+}
+
 // Every surface has a distinct credential. The only unauthenticated files
 // permitted by this transport are the admin application's static resources.
 export async function listenPrivate({port,token,kind,exclude=[],auth='bearer',assets},handle) {
@@ -27,12 +36,7 @@ export async function listenPrivate({port,token,kind,exclude=[],auth='bearer',as
       res.end(body);
     };
     try {
-      const host='127.0.0.1:'+server.address()?.port;
-      const origin=req.headers.origin;
-      const blocked=Object.keys(req.headers).some(k=>/^(?:x-agent-token|x-agent-call|forwarded|x-forwarded-.*|x-original-url|x-rewrite-url)$/.test(k));
-      if (req.headers.host!==host || req.headersDistinct.host?.length!==1 || blocked || conflicting in req.headers ||
-          (origin!==undefined && (kind!=='ADMIN' || origin!=='http://'+host || req.headersDistinct.origin.length!==1)) ||
-          (req.headers['sec-fetch-site'] && !['none','same-origin'].includes(req.headers['sec-fetch-site']))) {
+      if (!acceptsLoopback(req,server.address()?.port,kind==='ADMIN') || conflicting in req.headers) {
         return sendJson({ok:false},403);
       }
       if (assets && req.method==='GET' && Object.hasOwn(assets,req.url)) {

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "npm run build && node ../denia/preview.mjs",
     "build": "vite build",
     "check": "svelte-check --tsconfig ./tsconfig.json"
   },

@@ -115,5 +115,6 @@ export async function createDenia(config={},send,log=()=>{},options={}) {
       return submit(input,event,destination,{attachments,metadata});
     },
     respond,audio,
+    ...(options.isolatedRole?{limen:app.store.limen}:{}),
   });
 }
