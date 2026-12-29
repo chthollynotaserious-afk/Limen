@@ -44,7 +44,7 @@ function sources(rel) {
   }
 }
 for (const rel of ['denia/src','lifesim/src','denia/examples/ping']) sources(rel);
-for (const file of ['main.mjs','package-lock.json','LICENSE','docs/PLUGINS.md','docs/CHANNELS.md',
+for (const file of ['main.mjs','limen.mjs','package-lock.json','LICENSE','docs/PLUGINS.md','docs/CHANNELS.md',
   'scripts/plugins.mjs','scripts/check-boundaries.mjs','scripts/smoke.mjs']) include('denia/'+file);
 include('denia/docs/RUNTIME.md');
 include('denia/THIRD_PARTY.md');
@@ -78,8 +78,8 @@ try {
     const rel=dir+'/package.json';
     const pkg=JSON.parse(fs.readFileSync(path.join(source,rel),'utf8'));
     if (dir==='denia') {
-      const {start,offline,serve,workbench,mcp,plugins,config,check,smoke}=pkg.scripts;
-      pkg.scripts={start,offline,serve,workbench,mcp,plugins,config,check,smoke,verify:'npm run check && npm run smoke'};
+      const {start,limen,offline,serve,workbench,mcp,plugins,config,check,smoke}=pkg.scripts;
+      pkg.scripts={start,limen,offline,serve,workbench,mcp,plugins,config,check,smoke,verify:'npm run check && npm run smoke'};
     } else delete pkg.scripts;
     fs.writeFileSync(path.join(target,rel),JSON.stringify(pkg,null,2)+'\n',{flag:'wx',mode:0o600});
   }

@@ -43,7 +43,7 @@ export async function audit(base=root) {
   if (!vm.SourceTextModule) throw new Error('Use npm run check or node --experimental-vm-modules');
   const {entries,errors}=await inventory(base);
   const pkg=JSON.parse(fs.readFileSync(path.join(base,'package.json'),'utf8'));
-  const files=['main.mjs',...['src','../lifesim/src'].flatMap(dir=>fs.readdirSync(path.join(base,dir),{recursive:true})
+  const files=['main.mjs','limen.mjs',...['src','../lifesim/src'].flatMap(dir=>fs.readdirSync(path.join(base,dir),{recursive:true})
     .map(name=>dir+'/'+name.split(path.sep).join('/')).filter(name=>/\.(js|mjs)$/.test(name)))].sort();
   for (const rel of ['src/io/speech-onnx.py',...entries.map(x=>'src/'+x.type+'/'+x.id+'/manifest.json')]) {
     const file=path.join(base,rel);
