@@ -1,41 +1,45 @@
 # Limen
 
-这里保留 Svelte 5 桌面界面原型、命令行与本机工作台。`app/` 与 `drafts/` 是界面和早期草稿，`denia/` 与 `lifesim/` 是同级的运行时和模拟组件。请保持这两个核心目录的相对位置。
+一个本机运行的角色与对话开发预览。沿用 Svelte 的画面、初见与会消散的对话。每个角色都有独立的性情、模型设置、会话和笔记。初次进入没有人物、账号或示例记忆。
 
-This tree brings together the Svelte 5 desktop prototype, design drafts and local runtime. Keep `denia/` and `lifesim/` side by side. Use Node.js 22.23.0 on the 22.x line or Node.js 24 or newer.
+A local development preview for character conversations. Each character starts blank, with a separate persona, model connection, conversation history and notes. The Svelte interface is in Chinese.
 
-## 界面原型 / UI prototype
+## 启动 / Quick start
 
-```sh
-cd app
-npm ci --ignore-scripts --no-audit --no-fund
-npm run check
-npm run build
-```
+推荐 Node.js 24。使用 22.x 时至少需要 22.23.0。请在本分支的仓库根目录执行，保留 `denia/` 与 `lifesim/` 的相对位置。首次安装或锁文件更新时运行前两行。
 
-此合并点仍使用模拟数据。`npm run dev` 可以运行原型，`npm run build` 生成单文件 `dist/index.html`。
-At this merge point the prototype uses mock data. Run `npm run dev` for the prototype or build the single-file page.
-
-## 独立核心 / Standalone core
-
-使用 Node.js 22.23.0 或更新版本，在仓库根目录运行以下命令。From the repository root, install the locked dependencies and start a blank character.
+Use Node.js 24, or at least 22.23.0 on the 22.x line. Run these commands at the root of this branch. Keep `denia/` and `lifesim/` side by side. Install the locked packages once, then use the last line to build and start the preview.
 
 ```sh
-cd denia
-npm ci --ignore-scripts --no-audit --no-fund
-node limen.mjs --role nova
+npm --prefix denia ci --ignore-scripts --no-audit --no-fund
+npm --prefix app ci --ignore-scripts --no-audit --no-fund
+npm --prefix app run dev
 ```
 
-输入 `/remember 周末去看星星` 后用 `/memory` 查看，再用 `/exit` 退出。交互终端中也可用 `npm run limen -- --workbench --role nova` 打开本机工作台，输入终端提供的临时管理令牌。自由对话需本机模型。
+打开终端 `LIMEN_READY` 后面的本机地址。关闭页面后用 Ctrl+C 停止服务。再次运行最后一条命令，打开新显示的地址即可回到上次角色。已构建且前端未变时，可直接用 `node denia/preview.mjs`。
 
-Use `/remember` to save a note, `/memory` to read it and `/exit` to stop. The local workbench opens the same character. Keep the one-time admin token private. Conversation requires a local model.
+Open the local URL printed after `LIMEN_READY`. Close the tab and press Ctrl+C in the terminal to stop. Run the last command again and open the newly printed URL to resume. With an up-to-date build, `node denia/preview.mjs` starts the server directly.
 
-[核心运行方式及检查 / Core runtime and checks](docs/SPLIT.md) · [Denia 原入口 / Denia entry points](denia/README.md)
+## 亲自验证 / Try it
 
-## 来源与许可 / Credits and licensing
+1. 在「初见」点「走近」，取名，选填性情。在「试连」前，填入可信的本机服务完整地址和它实际提供的模型名。地址形如 `http://127.0.0.1:8080/v1/chat/completions`。预览不附带模型。「先跳过」只可记事，稍后在「机枢」试连并保存。
+2. 点「唤 TA」，输入 `记住：` 后接自己刚想出的事实。到「翻阅 → 其人」核对正文与来源。
+3. 关闭页面和服务，重新启动。点「翻阅 → 新对话」，提问时不要带上答案。模型会收到该角色的有效笔记。模型能否正确使用笔记取决于其能力。
+4. 在「其人」点「不对」更正，或点「忘了吧」移除。在同一窗口 30 秒内可点「想起来」。每次都新开对话核对。再从「机枢」新建另一个角色验证隔离。
 
-- [Denia 1.0 独立版](denia/LICENSE) · MIT。完整保留 Derpyu520 和 qq-bridge / QSH contributors 的署名及历史附注。The full upstream copyright and notices are retained.
-- [LifeSim](lifesim/LICENSE) · 自有源码和合成配置单独采用 MIT。Its own code and synthetic configuration carry a separate MIT grant.
-- [第三方依赖 / Third-party components](denia/THIRD_PARTY.md) 各自保留原许可。Individual licenses apply.
-- Svelte 界面、草稿与图像、影片未取得上述核心许可的通用授权。项目方允许此仓沿用两张背景图和一段到来影片，未另授权单独分发。The core licenses do not grant rights to the UI, drafts or artwork. The two backgrounds and arrival film are cleared for use in this repository only. No separate redistribution grant is included.
-- 界面引用的 IM Fell English、IM Fell English SC、Ma Shan Zheng 和 Noto Serif SC 由 Fontsource 包提供，适用 SIL OFL 1.1。For the fonts, retain the copyright and OFL terms in each installed Fontsource package.
+Choose a name and optional personality in **初见**. Supply the full HTTP chat-completions URL and the name of a model already running on your computer. Test the connection with **试连**. **先跳过** leaves chat unconfigured. You can still save notes and connect later from **机枢**.
+
+Send `记住：` followed by a new fact. Check its source under **翻阅 → 其人**. Restart both the page and server, start a new conversation with **新对话**, and ask without repeating the answer. Edit or remove the note under **其人**, or undo a removal within 30 seconds in the same window. Create a second character in **机枢** to check separation.
+
+## 数据与范围 / Scope and storage
+
+- 默认数据根为 `~/.limen`。可把 `LIMEN_HOME` 设为仓库外独立的绝对目录。升级已有 Limen 档案前，请停机备份整个目录。对话消散仅影响显示，移除笔记会让它退出后续召回，已有聊天记录仍保留。
+- The preview saves data under `~/.limen` or an absolute `LIMEN_HOME` outside the checkout. Back up existing Limen data while stopped before upgrading. Fading is visual. Removing a note excludes it from recall and leaves earlier transcripts intact.
+- 生活模拟未启用，「行迹」入口隐藏。主动联系、定时静默、导入、语音、文件和手机消息未接入。LifeSim, scheduled outreach, quiet hours, imports, voice, file access and phone messaging are inactive.
+- [预览接口、数据目录与验证 / API, storage and verification](docs/PREVIEW.md) · [命令行与本机工作台 / CLI and workbench](docs/SPLIT.md) · [原 Denia 入口 / Original Denia entry points](denia/README.md)
+
+## 来源与许可 / Credits
+
+- [Denia](denia/LICENSE) 保留 MIT 及 Derpyu520 和 qq-bridge / QSH contributors 的原署名与附注。The full upstream license and credits are retained.
+- [LifeSim](lifesim/LICENSE) 自有源码和合成配置独立采用 MIT。LifeSim's own code and synthetic configuration carry a separate MIT grant.
+- [界面与素材 / UI and assets](docs/ASSETS.md) · [核心第三方依赖 / Core dependencies](denia/THIRD_PARTY.md)。核心许可不覆盖界面、草稿和艺术素材。The two backgrounds and arrival film are cleared for use in this repository. No separate redistribution grant is included.
