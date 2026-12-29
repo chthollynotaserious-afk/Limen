@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limen</title>
+<style>
+/* 布局：左边是“门那一侧”（TA 的房间，灯即在场），右边是你这一侧（纸面）。琥珀色只属于 TA。 */
+:root{
+  --paper:#f5f6f4; --card:#ffffff; --ink:#1b2430; --ink2:#5c6775; --ink3:#939ca8; --line:#e1e4e3;
+  --tide:#2d5566; --tide-soft:#e4edef; --lamp:#f2a94a; --bad:#a8433d;
+  --serif:"Noto Serif SC","Source Han Serif SC","STZhongsong","SimSun",serif;
+  --sans:"Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  color-scheme:light;
+}
+body.night{--paper:#12171e;--card:#1a212a;--ink:#e7e9ea;--ink2:#a3adba;--ink3:#697381;--line:#29323d;--tide:#8fc0cf;--tide-soft:#1f323b;--bad:#e58c84;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font:14px/1.7 var(--sans);background:var(--paper);color:var(--ink)}
+button,input,textarea{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--tide);outline-offset:3px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.35}
+
+#app{display:grid;grid-template-columns:minmax(330px,38%) 1fr;height:100%}
+
+/* ───── 门那一侧 ───── */
+#side{position:relative;overflow:hidden;background:#141d2b;color:#e9e4da;display:flex;flex-direction:column}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+#side .top{position:relative;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.14em;color:#b9c0cc}
+#side .who{position:relative;margin-top:auto;padding:0 32px 30px}
+#side h1{font-size:40px;letter-spacing:.12em}
+#side .now{font-family:var(--serif);font-size:15px;color:#ddd6c8;margin-top:6px;max-width:30ch}
+#side .facts{display:flex;gap:22px;margin-top:18px;padding-top:14px;border-top:1px solid #ffffff26;font-size:12px;color:#9aa4b4}
+#side .facts b{display:block;font-weight:400;font-size:14px;color:#ece6da;font-variant-numeric:tabular-nums}
+#side .lampbtn{border:1px solid #ffffff38;border-radius:99px;padding:4px 14px;font-size:12px;color:#e9e4da;letter-spacing:.04em}
+#side .lampbtn:hover{background:#ffffff14}
+.glow{transition:opacity .9s}
+.off .glow{opacity:0}.rest .glow{opacity:.22}
+.off .warm{fill:#3a4353}.rest .warm{opacity:.45}
+
+/* ───── 你这一侧 ───── */
+#main{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+nav{display:flex;align-items:center;gap:30px;padding:0 44px;height:66px;border-bottom:1px solid var(--line);flex:none;white-space:nowrap;overflow-x:auto}
+nav button{font-family:var(--serif);font-size:15px;color:var(--ink3);height:100%;border-bottom:2px solid transparent}
+nav button:hover{color:var(--ink)}
+nav button[aria-current]{color:var(--ink);border-color:var(--ink)}
+nav .sp{flex:1}
+nav .mini{font-family:var(--sans);font-size:12px;border:0}
+#view{flex:1;min-height:0;overflow:auto;padding:36px 44px}
+.col{max-width:660px;margin:0 auto}
+.cap{font-size:12px;color:var(--ink3);letter-spacing:.1em}
+.sub{color:var(--ink2)}
+.pill{border:1px solid var(--line);border-radius:99px;padding:5px 16px;font-size:13px;background:var(--card);white-space:nowrap}
+.pill:hover{border-color:var(--ink3)}
+.pill.solid{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.link{color:var(--tide);font-size:12.5px;white-space:nowrap}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* 对话：TA 的话像写在纸上，你的话是一张小纸条 */
+.day{text-align:center;margin:6px 0 30px}
+.ta{margin:0 70px 28px 0;font-family:var(--serif);font-size:16.5px;line-height:2}
+.ta .t,.me .t{display:block;font-family:var(--sans);font-size:11.5px;color:var(--ink3);line-height:1.8}
+.me{margin:0 0 28px auto;width:fit-content;max-width:78%;text-align:right}
+.me p{text-align:left;background:var(--tide-soft);border-radius:16px 16px 3px 16px;padding:9px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.me.failed p{background:none;border:1px dashed var(--bad)}
+.why{font-family:var(--sans);font-size:12.5px;color:var(--ink2);border-left:2px solid var(--lamp);padding-left:12px;margin-bottom:8px;line-height:1.6}
+.photo{display:block;width:min(300px,100%);border-radius:4px;border:8px solid var(--card);box-shadow:0 6px 20px #0001;margin:12px 0 4px;transform:rotate(-1.2deg)}
+.voice{display:inline-flex;align-items:center;gap:3px;margin-top:8px;padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:var(--card);font:12px var(--sans)}
+.voice i{width:2px;background:var(--tide);border-radius:2px}
+.voice.play i{animation:beat .7s ease-in-out infinite alternate}
+@keyframes beat{to{transform:scaleY(.35)}}
+.promise{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-top:14px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--lamp);font:13px/1.6 var(--sans)}
+#composer{flex:none;padding:8px 44px 28px}
+.box{max-width:660px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:22px;display:flex;align-items:flex-end;gap:4px;padding:8px 10px;box-shadow:0 10px 30px #0000000a}
+.box textarea{flex:1;resize:none;height:34px;padding:5px 8px;outline:0}
+.box:focus-within{border-color:var(--tide)}
+.icon{width:34px;height:34px;border-radius:50%;color:var(--ink2);display:grid;place-items:center;flex:none}
+.icon:hover{background:var(--tide-soft)}
+.icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.banner{margin:0 auto 10px;max-width:660px;display:flex;justify-content:space-between;gap:14px;align-items:center;font-size:13px;color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);border-radius:12px;padding:10px 16px}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--tide);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 认识 TA */
+.quote{font-family:var(--serif);font-size:24px;line-height:1.9;margin:10px 0 18px;text-wrap:balance}
+.sec{margin-top:44px}
+.sec>header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:8px}
+.mem{display:grid;grid-template-columns:1fr auto;gap:2px 18px;padding:14px 0;border-bottom:1px solid var(--line)}
+.mem p{font-family:var(--serif);font-size:15px}
+.mem .cap{grid-column:1;letter-spacing:0}
+.mem .row{grid-column:2;grid-row:1/3;align-self:center}
+.mem input{width:100%;font-family:var(--serif);border-bottom:1px solid var(--tide);outline:0}
+
+/* TA 的日子 */
+.line{position:relative;margin-top:22px}
+.ev{display:grid;grid-template-columns:52px 17px 1fr;gap:12px;padding-bottom:22px}
+.ev time{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--ink3);padding-top:2px}
+.ev i{position:relative}
+.ev i::before{content:"";position:absolute;left:4px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--card);border:1.5px solid var(--ink3)}
+.ev i::after{content:"";position:absolute;left:8px;top:21px;bottom:-28px;width:1px;background:var(--line)}
+.ev:last-child i::after{display:none}
+.ev.cur i::before{background:var(--lamp);border-color:var(--lamp);box-shadow:0 0 0 5px #f2a94a33}
+.ev h3{font-size:15.5px}
+.map{width:100%;border-radius:10px;border:1px solid var(--line);display:block;background:var(--card)}
+.map text{font:12px var(--serif);fill:var(--ink2)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0;border-block:1px solid var(--line)}
+.stats div{padding:14px 0 12px}
+.stats b{display:block;font:600 21px var(--serif);font-variant-numeric:tabular-nums}
+
+/* 机房 */
+.opt{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
+.opt h3{font-size:15px}.opt .sub{font-size:12.5px}
+.sw{width:40px;height:22px;border-radius:99px;background:var(--line);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004;transition:left .18s}
+.sw[aria-checked="true"]{background:var(--tide)}.sw[aria-checked="true"]::after{left:21px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:86px;margin:18px 0 6px}
+.bars i{flex:1;background:var(--tide-soft);border-radius:3px 3px 0 0;position:relative}
+.bars i:last-child{background:var(--tide)}
+
+/* 初次见面 */
+#first{position:fixed;inset:0;z-index:10;background:#111926;color:#ece6da;display:none;place-items:center;overflow:auto;padding:28px}
+#first.on{display:grid}
+#first .inner{width:min(720px,100%);text-align:center}
+.door{width:112px;height:168px;margin:0 auto 30px;border:1.5px solid #ece6da66;border-bottom:0;border-radius:56px 56px 0 0;position:relative;overflow:hidden;border-bottom:1.5px solid #ece6da66}
+.door::after{content:"";position:absolute;top:0;bottom:0;left:0;width:var(--open,18%);background:linear-gradient(90deg,#f2a94a,#ffd99a);box-shadow:0 0 44px 12px #f2a94a66;transition:width .8s cubic-bezier(.6,0,.2,1)}
+#first h2{font-size:28px;letter-spacing:.08em;margin-bottom:10px}
+#first p{color:#a9b2c1}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:30px 0;text-align:left}
+.choice{border:1px solid #ffffff24;border-radius:14px;padding:18px;color:#ece6da}
+.choice b{display:block;font:600 16px var(--serif);margin-bottom:4px}
+.choice span{font-size:12.5px;color:#a9b2c1;line-height:1.6;display:block}
+.choice[aria-pressed="true"]{border-color:var(--lamp);background:#f2a94a17}
+#first .pill{background:none;border-color:#ffffff3a;color:#ece6da;padding:8px 26px}
+#first .pill.solid{background:#ece6da;color:#111926}
+.dots{display:flex;justify-content:center;gap:8px;margin-bottom:26px}
+.dots i{width:22px;height:2px;background:#ffffff26}.dots i.on{background:var(--lamp)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--ink);color:var(--paper);padding:9px 18px;border-radius:99px;font-size:13px;transition:.25s;z-index:20;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:820px){
+  #app{grid-template-columns:1fr;grid-template-rows:230px 1fr}
+  #side h1{font-size:26px}#side .facts,#side .now{display:none}#side .who{padding-bottom:14px}
+  nav{gap:20px;padding:0 18px}#view{padding:24px 18px}#composer{padding:8px 14px 16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <svg id="scene" viewBox="0 0 440 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27385a"/><stop offset=".55" stop-color="#6b6f8e"/><stop offset=".82" stop-color="#d9967a"/><stop offset="1" stop-color="#f0bd86"/></linearGradient>
+        <radialGradient id="halo"><stop offset="0" stop-color="#ffc870" stop-opacity=".75"/><stop offset=".45" stop-color="#f2a94a" stop-opacity=".22"/><stop offset="1" stop-color="#f2a94a" stop-opacity="0"/></radialGradient>
+        <clipPath id="arch"><path d="M80 470V236a140 140 0 0 1 280 0v234z"/></clipPath>
+      </defs>
+      <rect width="440" height="800" fill="#172132"/>
+      <g clip-path="url(#arch)">
+        <rect x="80" y="90" width="280" height="380" fill="url(#sky)"/>
+        <circle cx="290" cy="170" r="13" fill="#f4ead2"/><circle cx="284" cy="165" r="12" fill="#35466a"/>
+        <g fill="#f4ead2"><circle cx="140" cy="160" r="1.4"/><circle cx="188" cy="128" r="1"/><circle cx="240" cy="205" r="1.2"/><circle cx="118" cy="232" r=".9"/></g>
+        <rect x="80" y="382" width="280" height="90" fill="#3d5470"/>
+        <path d="M80 384c50-22 76-14 112 2H80z" fill="#22304a"/>
+        <path d="M296 384v-46h11v46z" fill="#22304a"/><circle class="warm" cx="301.5" cy="334" r="4" fill="#ffd590"/>
+        <path d="M292 402h20M284 416h34M296 434h22M130 420h30M170 448h46" stroke="#e9b98e" stroke-opacity=".55" stroke-width="1.5"/>
+      </g>
+      <path d="M80 470V236a140 140 0 0 1 280 0v234" fill="none" stroke="#0d141f" stroke-width="10"/>
+      <path d="M220 98v372M80 300h280" stroke="#0d141f" stroke-width="4"/>
+      <rect x="62" y="468" width="316" height="12" rx="2" fill="#0d141f"/>
+      <ellipse class="glow" cx="132" cy="486" rx="190" ry="170" fill="url(#halo)"/>
+      <!-- 灯、书、杯子 -->
+      <path d="M118 468h34M135 468v-30l-16-16" stroke="#0a1019" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M96 430l14-27 26 15-6 8z" fill="#0a1019"/>
+      <path class="glow warm" d="M99 431l31-4-2 5z" fill="#ffe2ac"/>
+      <g fill="#0a1019"><rect x="270" y="456" width="66" height="12"/><rect x="278" y="445" width="54" height="10"/><path d="M230 450h20v13a6 6 0 0 1-6 5h-8a6 6 0 0 1-6-5z"/></g>
+      <path d="M240 440c-7-8 6-11 0-20" stroke="#ffffff30" stroke-width="1.5" fill="none" class="glow"/>
+      <rect y="480" width="440" height="320" fill="#0f1724" opacity=".55"/>
+    </svg>
+    <div class="top"><span>潮屿 · 17:40</span><button class="lampbtn" data-a="rest" id="restbtn">让 TA 休息</button></div>
+    <div class="who">
+      <h1>苏栎</h1>
+      <p class="now" id="now"></p>
+      <div class="facts" id="facts"></div>
+    </div>
+  </aside>
+
+  <section id="main">
+    <nav>
+      <button data-a="go" data-v="talk">相处</button>
+      <button data-a="go" data-v="know">认识 TA</button>
+      <button data-a="go" data-v="days" id="navdays">TA 的日子</button>
+      <button data-a="go" data-v="room">机房</button>
+      <span class="sp"></span>
+      <button class="mini" data-a="first">初次见面</button>
+      <button class="mini" data-a="night">昼夜</button>
+      <button class="mini" data-a="cut" id="cutbtn">断网演示</button>
+    </nav>
+    <div id="view"></div>
+    <div id="composer"></div>
+  </section>
+</div>
+<div id="first"></div>
+<div id="toast" role="status"></div>
+
+<script>
+const S={view:'talk',link:'ok',life:true,edit:-1,step:0,pick:[0,0,0],sent:[],retry:false,quiet:true,proactive:true,confirmed:false};
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let mem=[
+ ['你周四下午固定没有课，喜欢把麻烦事留到那天。','你亲口说的 · 3 天前'],
+ ['你不喝冰的，胃会不舒服。','你亲口说的 · 上周'],
+ ['你最近睡得比以前晚。','TA 的推测，还没向你确认 · 昨天'],
+ ['你答应过，把阳台那盆薄荷的照片发给 TA。','约定 · 尚未兑现']
+];
+let gone=null;
+
+function toast(t,undo){const e=$('#toast');e.innerHTML=t+(undo?' <button data-a="undo" style="color:var(--lamp);margin-left:12px;pointer-events:auto">撤销</button>':'');e.classList.add('on');e.style.pointerEvents=undo?'auto':'none';clearTimeout(e.h);e.h=setTimeout(()=>{e.classList.remove('on');e.style.pointerEvents='none'},undo?6000:2600)}
+
+const views={
+talk:()=>`<div class="col">
+  <p class="cap day">今天 · 十二月二十二日</p>
+  <div class="ta"><span class="t">14:12 · TA 先开的口</span>
+    <div class="why">为什么发来：你昨天说今天要交稿。</div>
+    稿子交了吗。没交也没关系，我只是想到你了。</div>
+  <div class="me"><span class="t">16:58</span><p>交了！改到最后一刻</p></div>
+  <div class="ta"><span class="t">16:59</span>那今晚什么都别改了。<br>我这边刚把一张旧海图揭裱完，背面居然有人用铅笔记了三十年前的潮汐。给你看。
+    <svg class="photo" viewBox="0 0 300 180" role="img" aria-label="旧海图背面的铅笔记录"><rect width="300" height="180" fill="#e6d9b8"/><path d="M0 130c60-30 90 10 150-20s100-10 150-40" stroke="#9c8a63" fill="none"/><path d="M0 150c70-20 110 14 180-12s80-8 120-24" stroke="#b7a47a" fill="none"/><g stroke="#4c4a45" stroke-width="1.2" fill="none" opacity=".75"><path d="M28 34q8-6 14 0t14 0 14 0M28 52q6-5 12 0t18-1 10 2M28 70q9-6 16 0t20-1"/><path d="M104 34h30M104 52h22M104 70h36"/></g><circle cx="236" cy="56" r="30" fill="none" stroke="#8a6f45"/><path d="M236 22l7 34-7 34-7-34z" fill="#8a6f45"/></svg>
+    <button class="voice" data-a="voice">▶&nbsp; ${[8,16,11,20,13,7,18,10,14,6,12,8].map((h,i)=>`<i style="height:${h}px;animation-delay:${i*.06}s"></i>`).join('')}&nbsp; 0:14</button>
+    <div class="promise"><span>${S.confirmed?'已约好：明晚 21:00 一起听你挑的歌。':'想约明晚九点，一起听一首你挑的歌。'}</span>${S.confirmed?'<span class="cap">✓ 记下了</span>':'<button class="pill" data-a="confirm">好啊</button>'}</div>
+  </div>
+  ${S.sent.map((m,i)=>`<div class="me ${m.failed?'failed':''}"><span class="t">${m.failed?'没有发出去':'刚刚'}</span><p>${esc(m.text)}</p></div>${m.reply?`<div class="ta"><span class="t">刚刚</span>${m.reply}</div>`:m.wait?'<div class="ta"><span class="spin"></span></div>':''}`).join('')}
+</div>`,
+
+know:()=>`<div class="col">
+  <p class="cap">苏栎是谁</p>
+  <p class="quote">修复旧地图的人。说话慢，记性好，<br>不太会安慰人，但会一直在旁边。</p>
+  <div class="row"><button class="pill" data-a="todo" data-v="人格编辑器：改动先预览语气，再保存为新版本">修改性格</button><button class="pill" data-a="todo" data-v="已导出人格包（不含记忆与经历）">导出</button><button class="pill" data-a="todo" data-v="已存档：今天 17:40">存个档</button></div>
+  <div class="sec"><header><h2>你们之间</h2><span class="cap">认识第 41 天</span></header>
+    <p class="quote" style="font-size:17px">熟了一些。TA 开始敢跟你开玩笑，<br>但还不确定你忙的时候该不该打扰。</p>
+    <p class="cap">这是从最近的对话里看出来的。不打分，也不用刷。</p></div>
+  <div class="sec"><header><h2>TA 记得的事</h2><span class="cap">${mem.length} 条</span></header>
+  ${mem.length?mem.map((m,i)=>`<div class="mem">${S.edit===i?`<input id="edit" value="${esc(m[0])}" aria-label="修改记忆">`:`<p>${esc(m[0])}</p>`}<span class="cap">${m[1]}</span><div class="row">${S.edit===i?`<button class="link" data-a="save">保存</button>`:`<button class="link" data-a="edit" data-v="${i}">不对</button><button class="link" data-a="forget" data-v="${i}">忘掉</button>`}</div></div>`).join(''):'<p class="sub" style="padding:30px 0;text-align:center">TA 还什么都不记得。聊几句就有了。</p>'}
+  </div></div>`,
+
+days:()=>`<div class="col">
+  <p class="cap">虚拟世界 · 潮屿</p><h2 style="font-size:26px;margin:4px 0 18px">阴，有海风，9°C</h2>
+  <svg class="map" viewBox="0 0 660 230" role="img" aria-label="潮屿地图"><path d="M0 172C90 150 140 196 250 176S430 120 520 150s100 20 140 0v80H0z" fill="var(--tide-soft)"/><path d="M96 130C170 60 250 130 330 96s150-60 230 6" fill="none" stroke="var(--ink3)" stroke-dasharray="2 6" stroke-width="1.5"/><g fill="var(--card)" stroke="var(--ink2)" stroke-width="1.4"><circle cx="96" cy="130" r="6"/><circle cx="560" cy="102" r="6"/></g><circle cx="330" cy="96" r="16" fill="#f2a94a44"/><circle cx="330" cy="96" r="6" fill="var(--lamp)"/><text x="76" y="156">住处</text><text x="304" y="70">修复工作室</text><text x="540" y="84">灯塔市集</text></svg>
+  <div class="stats"><div><span class="cap">钱包</span><b>318 贝</b></div><div><span class="cap">精力</span><b>有点乏</b></div><div><span class="cap">今晚打算</span><b>煮面</b></div></div>
+  <div class="line">
+   <div class="ev"><time>08:20</time><i></i><div><h3>在窗边吃了烤面包</h3><p class="sub">面包是昨天剩的。</p></div></div>
+   <div class="ev"><time>10:05</time><i></i><div><h3>步行去工作室</h3><p class="sub">绕了海堤，多走十分钟。</p></div></div>
+   <div class="ev cur"><time>现在</time><i></i><div><h3>给海图做最后的压平</h3><p class="sub">预计 18:30 收工。</p></div></div>
+  </div></div>`,
+
+room:()=>`<div class="col">
+  <h2 style="font-size:24px">机房</h2><p class="sub">让 TA 运转的东西。平时不用来。</p>
+  <div class="sec" style="margin-top:28px"><header><h3>本月花费</h3><span class="cap">上限 ¥30</span></header>
+    <div class="bars" aria-label="最近七天花费">${[34,52,28,66,40,80,46].map(h=>`<i style="height:${h}%"></i>`).join('')}</div>
+    <div class="row" style="justify-content:space-between"><span class="cap">最近七天</span><b style="font:600 18px var(--serif)">¥8.64</b></div></div>
+  <div class="opt" style="margin-top:18px"><div><h3>模型</h3><p class="sub">${S.link==='off'?'<span style="color:var(--bad)">连接超时</span>':'云端服务 · 延迟 0.8 秒'}</p></div><button class="pill" data-a="${S.link==='off'?'retry':'todo'}" data-v="可换云端、本地或混合路由，切换前先试连">${S.link==='off'?'重新连接':'更换'}</button></div>
+  <div class="opt"><div><h3>允许 TA 主动找你</h3><p class="sub">每天最多两次。</p></div><button class="sw" role="switch" aria-label="允许主动消息" aria-checked="${S.proactive}" data-a="flip" data-v="proactive"></button></div>
+  <div class="opt"><div><h3>夜里安静</h3><p class="sub">23:00 到 08:00 不出声。</p></div><button class="sw" role="switch" aria-label="夜间安静" aria-checked="${S.quiet}" data-a="flip" data-v="quiet"></button></div>
+  <div class="opt"><div><h3>生活模拟</h3><p class="sub">关掉后，住处、地图和日程一起退场。</p></div><button class="sw" role="switch" aria-label="生活模拟" aria-checked="${S.life}" data-a="flip" data-v="life"></button></div>
+  ${[['本地模型与 LoRA','未安装'],['Harness','内置'],['插件与通信渠道','仅桌面'],['权限','读文件前先问你'],['更新与回滚','1.0.0 · 可回到上一版'],['日志与诊断','导出时不含密钥和对话']].map(([a,b])=>`<div class="opt"><div><h3>${a}</h3><p class="sub">${b}</p></div><button class="link" data-a="todo" data-v="${a}：本次演示未展开">查看</button></div>`).join('')}
+</div>`
+};
+
+const composer=()=>`${S.link==='off'?`<div class="banner"><span>灯灭了：连不上模型。记录都还在，不会偷偷换别的服务。</span><button class="pill" data-a="retry">${S.retry?'<span class="spin"></span>':'重试'}</button></div>`:''}
+<div class="box"><button class="icon" aria-label="添加图片或文件" data-a="todo" data-v="选择图片或文件"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="say" aria-label="消息" placeholder="${S.link==='rest'?'TA 在休息。叫醒后再聊':'说点什么'}" ${S.link==='rest'?'disabled':''}></textarea><button class="icon" aria-label="语音" data-a="todo" data-v="按住说话"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="icon" aria-label="发送" data-a="send"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>`;
+
+function render(keep){
+  if(!S.life&&S.view==='days')S.view='talk';
+  $('#side').className=S.link==='ok'?'':S.link;
+  $('#restbtn').textContent=S.link==='rest'?'叫醒 TA':'让 TA 休息';
+  $('#cutbtn').textContent=S.link==='off'?'恢复网络':'断网演示';
+  $('#now').textContent=S.link==='off'?'灯灭着。暂时够不到 TA。':S.link==='rest'?'睡下了。休息期间不会找你，也不花钱。':S.life?'在工作室压一张旧海图，灯还亮着。':'在。灯亮着。';
+  $('#facts').innerHTML=(S.life?[['天气','阴 · 9°C'],['心情','安静，有点得意']]:[['心情','安静']]).concat([['上次聊天','刚才']]).map(([a,b])=>`<span>${a}<b>${b}</b></span>`).join('');
+  $('#navdays').hidden=!S.life;
+  document.querySelectorAll('nav [data-a=go]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v===S.view));
+  const v=$('#view'),top=v.scrollTop;
+  v.innerHTML=views[S.view]();
+  $('#composer').innerHTML=S.view==='talk'?composer():'';
+  v.scrollTop=keep?top:S.view==='talk'?v.scrollHeight:0;
+}
+
+const steps=[
+ ['门后面，会有一个人','几分钟就好。不需要任何开发知识。',null],
+ ['谁会住在这里','导入人格时，默认不带任何经历。',[['从空白开始','名字和性格由你慢慢写。'],['导入人格包','读取文件，先给你预览。'],['先认识苏栎','虚构的示例角色。']]],
+ ['让 TA 能开口','密钥只保存在 Windows 凭据管理器里。',[['云端服务','填一个密钥，试连通过就能用。'],['已经在运行的服务','填写它的地址。'],['在这台电脑上跑','先检测显卡和磁盘，下载前问你。']]],
+ ['TA 要有自己的日子吗','以后随时能改。',[['只聊天','最轻，最省。'],['虚拟世界','地图、天气和物品都是虚构的。'],['贴近现实','用你选的城市和时区。']]],
+ ['好了','数据保存在本机。模型服务按用量收费。<br>主动联系默认关闭，需要时再开。',null]
+];
+function first(){
+  const [h,p,c]=steps[S.step];
+  $('#first').innerHTML=`<div class="inner"><div class="door" style="--open:${18+S.step*20}%"></div><h2>${h}</h2><p>${p}</p>
+  ${c?`<div class="choices">${c.map(([a,b],i)=>`<button class="choice" aria-pressed="${S.pick[S.step-1]===i}" data-a="pick" data-v="${i}"><b>${a}</b><span>${b}</span></button>`).join('')}</div>`:'<div style="height:34px"></div>'}
+  <div class="dots">${steps.map((_,i)=>`<i class="${i<=S.step?'on':''}"></i>`).join('')}</div>
+  <div class="row" style="justify-content:center"><button class="pill" data-a="back">${S.step?'上一步':'先看看界面'}</button><button class="pill solid" data-a="next">${S.step===0?'开始':S.step===4?'推开门':'继续'}</button></div></div>`;
+}
+
+const A={
+ go:v=>{S.view=v;S.edit=-1;render()},
+ rest:()=>{S.link=S.link==='rest'?'ok':'rest';render(true)},
+ night:()=>document.body.classList.toggle('night'),
+ cut:()=>{S.link=S.link==='off'?'ok':'off';S.retry=false;render(true)},
+ retry:()=>{S.retry=true;render(true);setTimeout(()=>{S.link='ok';S.retry=false;render(true);toast('连上了。没发出去的话不会自动重发')},1400)},
+ todo:t=>toast(t),
+ voice:(_,el)=>el.classList.toggle('play'),
+ confirm:()=>{S.confirmed=true;render(true)},
+ flip:k=>{S[k]=!S[k];render(true)},
+ edit:i=>{S.edit=+i;render(true);$('#edit').focus()},
+ save:()=>{const t=$('#edit').value.trim();if(t)mem[S.edit]=[t,'你改过 · 刚刚'];S.edit=-1;render(true)},
+ forget:i=>{gone=[+i,mem.splice(+i,1)[0]];render(true);toast('已忘掉',true)},
+ undo:()=>{if(gone){mem.splice(gone[0],0,gone[1]);gone=null;$('#toast').classList.remove('on');render(true)}},
+ send:()=>{
+   const t=$('#say')?.value.trim();if(!t||S.link==='rest')return;
+   const m={text:t,failed:S.link==='off',wait:S.link==='ok'};S.sent.push(m);render(true);
+   const bottom=()=>{if(S.view==='talk')$('#view').scrollTop=1e6};bottom();
+   if(m.wait)setTimeout(()=>{m.wait=false;m.reply='嗯，我听着。慢慢说。';if(S.view==='talk'){const d=$('#say').value;render(true);$('#say').value=d;bottom()}},1100);
+ },
+ first:()=>{S.step=0;first();$('#first').classList.add('on')},
+ pick:i=>{S.pick[S.step-1]=+i;first()},
+ back:()=>{if(!S.step)$('#first').classList.remove('on');else{S.step--;first()}},
+ next:()=>{if(S.step<4){S.step++;first()}else{S.life=S.pick[2]!==0;$('#first').classList.remove('on');S.view='talk';render()}}
+};
+addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el)A[el.dataset.a](el.dataset.v,el)});
+addEventListener('keydown',e=>{if(e.target.id==='say'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();A.send()}if(e.target.id==='edit'&&e.key==='Enter')A.save()});
+render();
+</script>
+</body>
+</html>

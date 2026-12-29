@@ -1,0 +1,38 @@
+/* 布局：整幅画就是界面。文字落在左侧暗处，光在右侧呼唤。不用卡片和面板。
+   字：英文用古活字 IM Fell；毛笔字只用于大标题，凡要读的字一律用清晰的宋体。 */
+:root {
+  --pearl: #f3e7dd;
+  --mist: #cbbdc4;
+  --faint: #b9aec2;
+  --gold: #e8c094;
+  --hair: color-mix(in srgb, var(--gold) 26%, transparent);
+  --latin: 'IM Fell English', 'Palatino Linotype', serif;
+  --song: 'IM Fell English', 'Noto Serif SC', 'STSong', 'SimSun', serif;
+  --voice: 'IM Fell English', 'Noto Serif SC', 'STSong', serif;
+  --brush: 'IM Fell English', 'Ma Shan Zheng', 'KaiTi', serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body, #app { height: 100%; overflow: hidden; }
+body { background: #0b0911; color: var(--pearl); font: 400 16px/1.95 var(--song); letter-spacing: 0.04em; text-shadow: 0 1px 12px #0b0911cc; -webkit-font-smoothing: antialiased; }
+button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; text-shadow: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; }
+h1, h2 { font-family: var(--brush); font-weight: 400; }
+h3 { font-weight: 400; }
+h3 { font-size: 18px; letter-spacing: 0.12em; }
+
+.page { flex: 0 1 600px; min-width: 0; min-height: 0; overflow: auto; padding: 18px 18px 30px 0; scrollbar-width: thin; scrollbar-color: var(--hair) transparent; }
+.soft { color: var(--mist); }
+.faint { color: var(--faint); font-size: 14px; letter-spacing: 0.04em; }
+.lat { font: italic 400 19px var(--latin); color: var(--gold); letter-spacing: 0.08em; display: block; }
+.title { font-size: 44px; letter-spacing: 0.42em; margin: 0 0 30px; }
+.say { font: 20px/2.05 var(--voice); letter-spacing: 0.04em; }
+.link { color: var(--gold); border-bottom: 1px solid var(--hair); font-size: 14.5px; letter-spacing: 0.08em; white-space: nowrap; transition: border-color 0.5s, text-shadow 0.5s; }
+.link:hover { border-color: var(--gold); text-shadow: 0 0 14px var(--gold); }
+.pill { border: 1px solid var(--hair); border-radius: 99px; padding: 7px 34px; letter-spacing: 0.4em; text-indent: 0.4em; white-space: nowrap; transition: box-shadow 0.7s, border-color 0.7s; }
+.pill:hover { border-color: var(--gold); box-shadow: 0 0 34px color-mix(in srgb, var(--gold) 45%, transparent); }
+.row { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+.line { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 15px 0; border-bottom: 1px solid var(--hair); }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
