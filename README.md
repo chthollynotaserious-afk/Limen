@@ -1,36 +1,50 @@
 # Limen
 
-Limen 从 Denia 1.0 独立版和同级 LifeSim 模拟器起步。这里保存经过公开化整理的源码基线。两个目录需要保持同级。Denia 的会话、记忆、插件及本机工作台使用原有入口和数据目录。
+在本机创建空白角色，保存对话与笔记。命令行和工作台共用当前角色的数据。新角色使用独立目录，无需 QQ、语音、图片服务或外部设备。
 
-Limen starts from Denia standalone 1.0 and the adjacent LifeSim simulator. This baseline keeps both directories side by side and uses the original Denia entry points and data locations.
+Create a blank character on your machine. The CLI and workbench share its local history and notes. Each character has its own storage. No messaging account, media provider or external device is required.
 
-## 安装与离线检查 / Install and check
+## 快速开始 / Quick start
 
-使用 Node.js 22.23.0 或更新版本。首次安装需要 npm 仓库或已填充的缓存。完整媒体测试需要 FFmpeg 和 ffprobe。
-
-Use Node.js 22.23.0 or later. Installation needs registry access or a populated npm cache. Install FFmpeg and ffprobe for the full media tests.
+保留 `denia/` 和 `lifesim/` 两个同级目录。使用 Node.js 22.23.0 或更新版本。Keep the two directories side by side. Use Node.js 22.23.0 or newer.
 
 ```sh
 cd denia
 npm ci --ignore-scripts --no-audit --no-fund
-npm run verify
-npm run smoke
-node scripts/check-parity.mjs
-npm --prefix ../lifesim test
+node limen.mjs --role nova
 ```
 
-在交互终端用全新数据目录试用工作台。可以先试笔记功能。自由对话需要另接本机模型。令牌和账号配置仅保存在本机。
+在命令行输入以下内容。Try these commands in the CLI.
 
-Try the workbench from an interactive shell with a fresh data directory. Notes work without a model. Conversation requires a local model. Keep tokens and account settings local.
+```text
+/role save nova 你是一名天文导览员，用简洁的中文回答。
+/remember 周末去看星星
+/memory
+/exit
+```
+
+再次运行 `node limen.mjs --role nova`，用 `/role show` 和 `/memory` 查看之前保存的内容。改用 `--role sky` 会打开另一份独立档案。也可在交互终端启动工作台。
+
+Start the same role again to read the saved card and notes. Use a different name for a fresh workspace. To try the workbench, run this in an interactive terminal.
 
 ```sh
-DENIA_WORKBENCH_HOME="$(mktemp -d)" npm run workbench
+npm run limen -- --workbench --role nova
 ```
 
-详见 [Denia 使用指南 / Denia guide](denia/README.md) 和 [接入说明 / Integration notes](denia/RULES.md)。
+在浏览器打开终端显示的回环地址，输入本次管理令牌。请勿分享令牌。自由对话需要本机模型。以下检查会自动启动临时模拟模型，验证角色隔离与重启恢复。
+
+Open the loopback address printed in your terminal and enter the temporary admin token. Keep it private. Conversation requires a local model. This test starts a temporary mock model and verifies isolation and persistence.
+
+```sh
+node --test --test-concurrency=1 tests/limen.test.mjs
+```
+
+参阅 [运行方式、边界与完整检查 / Runtime and checks](docs/SPLIT.md)。`npm start` 和 `npm run workbench` 仍使用 [Denia 原入口 / original Denia entry points](denia/README.md)。
 
 ## 来源与许可 / Credits and licensing
 
-- [Denia](denia/LICENSE) · MIT，保留 Derpyu520 和 qq-bridge / QSH contributors 的原始署名与附注。The upstream copyright and notices are preserved in full.
-- [LifeSim](lifesim/LICENSE) · LifeSim 自有代码与合成配置单独采用 MIT。LifeSim's own code and synthetic configuration carry a separate MIT grant.
-- 第三方依赖各自适用原许可。Third-party packages retain their own terms. See [third-party notes](denia/THIRD_PARTY.md).
+Limen 基于 Denia 1.0 独立版与同级 LifeSim 模拟器。Limen builds on Denia standalone 1.0 and the sibling LifeSim simulator.
+
+- [Denia](denia/LICENSE) · MIT。完整保留 Derpyu520 和 qq-bridge / QSH contributors 的署名及历史附注。The upstream copyright and notices are preserved in full.
+- [LifeSim](lifesim/LICENSE) · 自有源码和合成配置单独采用 MIT。LifeSim's own code and synthetic configuration carry a separate MIT grant.
+- [第三方依赖 / Third-party components](denia/THIRD_PARTY.md) 各自保留原许可。Their individual licenses apply.
