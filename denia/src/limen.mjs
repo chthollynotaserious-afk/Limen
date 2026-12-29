@@ -2,11 +2,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
-import {randomUUID} from 'node:crypto';
+import {createHash,randomUUID} from 'node:crypto';
 
 function argumentsFor(args) {
   const flag={type:'boolean'},value={type:'string'};
-  const options={workbench:flag,serve:flag,offline:flag,
+  const options={role:value,workbench:flag,serve:flag,offline:flag,
     endpoint:value,name:value,server:value,gguf:value,compatibility:value};
   try {
     const {values,tokens}=parseArgs({args,options,tokens:true});
@@ -77,10 +77,14 @@ function saveProfile(file,value) {
 
 // Called only by the Limen executable. No business module is imported until
 // both Denia and LifeSim will resolve to this same, dedicated workspace.
-export function selectLimen(args) {
-  const {offline,workbench,serve,...model}=argumentsFor(args);
+export function selectLimen() {
+  const {offline,workbench,serve,role:input='local',...model}=argumentsFor(process.argv.slice(2));
+  // Both legacy path modules inspect argv at import time, including --offline.
+  process.argv.length=2;
   const web=!!(workbench || serve);
-  const role='local';
+  const role=input.normalize('NFC');
+  if (!/^[\p{L}\p{N}][\p{L}\p{N}_-]{0,39}$/u.test(role) ||
+      /^(?:default|con|prn|aux|nul|com\d|lpt\d)$/i.test(role)) throw Error('LIMEN_ROLE_INVALID');
   const base=process.env.LIMEN_HOME??path.join(os.homedir(),'.limen');
   if (!path.isAbsolute(base)) throw Error('LIMEN_HOME_INVALID');
   const root=path.resolve(base,offline?'offline':'roles',role);
@@ -119,6 +123,9 @@ export function selectLimen(args) {
       if (config.model) Object.assign(next,{endpoint:config.model.endpoint,name:config.model.name});
       saveProfile(file,next);
     }
-    return {config,welcome};
+    // Bind the database to this role as well as separating files by directory.
+    // The local channel accepts an ASCII ID, including for non-ASCII role names.
+    const self=createHash('sha256').update(role).digest('hex');
+    return {config,welcome,isolatedRole:role,identity:{provider:'limen',owner:'local',self}};
   }};
 }

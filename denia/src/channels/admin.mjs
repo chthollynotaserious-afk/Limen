@@ -9,7 +9,7 @@ import {inlineChat,picture,recording} from './phone.mjs';
 import {safeText} from '../sensitive.js';
 import {settingsStore} from '../runtime/settings.mjs';
 
-const assets=()=>Object.fromEntries([
+const assets=product=>Object.fromEntries([
   ['/','index.html','text/html'],['/app.js','client.mjs','text/javascript'],['/style.css','style.css','text/css'],
   ['/access.mjs','access.mjs','text/javascript'],
   ['/stickers.mjs','stickers.mjs','text/javascript'],
@@ -20,7 +20,10 @@ const assets=()=>Object.fromEntries([
   ['/conversation.mjs','conversation.mjs','text/javascript'],
   ['/communication.mjs','communication.mjs','text/javascript'],
   ['/microphone.mjs','microphone.mjs','text/javascript'],['/pcm-worklet.mjs','pcm-worklet.mjs','text/javascript'],
-].map(([key,file,type])=>[key,{type,body:fs.readFileSync(new URL('../ui/'+file,import.meta.url))}]));
+].map(([key,file,type])=>{
+  const body=fs.readFileSync(new URL('../ui/'+file,import.meta.url));
+  return [key,{type,body:key==='/'?Buffer.from(body.toString().replaceAll('{{product}}',product)):body}];
+}));
 const paths=new Map(Object.entries({
   '/manage/security':'security','/manage/harden':'harden','/manage/overview':'overview','/manage/view':'view','/manage/change':'change',
   '/manage/settings':'settings','/manage/command':'command','/manage/chat':'chat',
@@ -41,9 +44,12 @@ const errors={
 export function listenAdmin(core,config,service) {
   const settings=settingsStore(config,core.owner.restrict);
   const {owner,reads}=core;
+  const role=owner.view('role');
+  const isolatedRole=role.isolated?role.active:undefined;
   const reopen=config.adminMaintenance===true?service?.reopen:null;
   const maintenance=localMaintenance(owner,settings,reopen);
   const overview=()=>({
+    isolatedRole,
     version:reads['/api/socialV2/owner/version']().version,
     activity:owner.view('activity'),alerts:owner.view('notices').filter(r=>!r.muted&&!r.seen).length,
     health:owner.view('health'),profile:reads['/api/socialV2/state'](),
@@ -83,7 +89,7 @@ export function listenAdmin(core,config,service) {
       }
     }
   }
-  return listenPrivate({port:service?.adminPort??config.adminPort,token:process.env.DENIA_ADMIN_TOKEN,kind:'ADMIN',assets:assets()},
+  return listenPrivate({port:service?.adminPort??config.adminPort,token:process.env.DENIA_ADMIN_TOKEN,kind:'ADMIN',assets:assets(isolatedRole?'Limen':'Denia')},
     async({req,res,signal,sendJson})=>{
       const method=req.method,route=req.url;
       if (!['GET','POST'].includes(method)) return sendJson({ok:false},405);

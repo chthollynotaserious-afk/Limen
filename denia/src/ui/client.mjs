@@ -7,6 +7,8 @@ import {filesPage} from './files.mjs';
 import {voicePolicyPanel} from './communication.mjs';
 import {conversation} from './conversation.mjs';
 import {microphone} from './microphone.mjs';
+const product=document.documentElement.dataset.product;
+const limen=product==='Limen';
 const $=id=>document.getElementById(id);
 const h=(tag,classes,...children)=>{
   const el=document.createElement(tag);
@@ -113,7 +115,7 @@ function logout() {
   session.abort();session=new AbortController();
   if ($('confirm').open) $('confirm').close('no');
   content.replaceChildren();$('shell').hidden=true;$('gate').hidden=false;
-  document.title='Denia · 私人工作台';
+  document.title=product+' · 私人工作台';
   $('notice').hidden=true;$('detail').textContent='';$('token').value='';$('token').focus();
 }
 async function call(url,body,external) {
@@ -162,7 +164,8 @@ const pages={
 function nav() {
   const nodes=[];
   for (const [key,[label]] of Object.entries(pages)) {
-    if (['home','memory','messages','plugins'].includes(key)) nodes.push(h('span','group',({home:'工作台',memory:'生活',messages:'协作',plugins:'系统'})[key]));
+    if (limen && !['home','chat','roles','memory','models','tools'].includes(key)) continue;
+    if (!limen && ['home','memory','messages','plugins'].includes(key)) nodes.push(h('span','group',({home:'工作台',memory:'生活',messages:'协作',plugins:'系统'})[key]));
     const b=button(label,()=>show(key));b.prepend(icon(key));b.dataset.page=key;nodes.push(b);
   }
   $('nav').replaceChildren(...nodes);
@@ -178,7 +181,7 @@ async function show(target=page,reuse=false) {
   page=target;
   const [label,subtitle,build]=pages[page];
   $('title').textContent=label;$('subtitle').textContent=subtitle;
-  document.title=label+' · Denia';
+  document.title=label+' · '+product;
   for (const b of $('nav').querySelectorAll('button')) {
     if (b.dataset.page===page) {
       b.setAttribute('aria-current','page');
@@ -218,6 +221,19 @@ function dashboard(data) {
   const day=new Date(),hour=day.getHours();
   const hello=hour<5?'夜深了':hour<12?'早上好':hour<18?'下午好':'晚上好';
   const art=$('gate').querySelector('.cover').cloneNode(true);
+  if (data.isolatedRole) {
+    const ready=models.localModelConfigured;
+    const role=data.isolatedRole;
+    return [
+      h('div','hero',art,h('div','eyebrow',product+' · 本机工作台'),
+        h('h2','',role),h('p','',ready?'当前会话 · '+display(sessions.active):'可以先编辑角色说明，或记下一件事。'),
+        button(ready?'继续对话  →':'编辑角色  →',()=>show(ready?'chat':'roles'),'primary')),
+      grid(card(title('独立档案',chip(role)),muted('当前角色的对话和笔记保存在此档案中。'),
+        row(link('角色与模式','roles'),link('查看记忆','memory'))),
+        card(title('本机模型',chip(ready?'已配置':'未配置',ready)),
+          ready?link('查看用量','models'):muted('启动时指定 --endpoint 和 --name 连接本机模型。'))),
+    ];
+  }
   const life=profile.life;
   const live=status.plugins.filter(p=>p.state==='active');
   const bad=status.plugins.filter(p=>['error','rejected'].includes(p.state));
@@ -389,14 +405,14 @@ function voicePanel({log,bubble,empty,signal,lock}) {
   return panel;
 }
 
-async function chat({sessions,models,speech}) {
+async function chat({sessions,models,speech,isolatedRole}) {
   const {signal}=pageLife;
   let locked=false;
   const history=await view('timeline');
   signal.throwIfAborted();
   const log=h('div','chat');
   const bubble=(mine,text,surface='web')=>h('div','bubble'+(mine?' mine':''),
-    h('small','',mine?'我 · '+display(surface):'Denia'),h('p','',text));
+    h('small','',mine?'我 · '+display(surface):isolatedRole??product),h('p','',text));
   for (const turn of history) log.append(bubble(true,turn.question,turn.surface),bubble(false,turn.answer));
   const empty=h('p','empty',models.localModelConfigured?'这是新会话。想从哪里聊起？':'尚未配置本地模型，请先检查模型设置。');
   if (!history.length) log.append(empty);
@@ -450,7 +466,7 @@ async function chat({sessions,models,speech}) {
     card(title(display(sessions.active),chip('仅在此处回复')),log,edit,
       h('div','between',h('details','grow',h('summary','','附上一张图片'),photo),row(stop,send)),
       speech && models.localModelConfigured?voicePanel({log,bubble,empty,signal,lock:value=>{locked=value;send.disabled=value;}}):null,
-      muted('图片只用于本轮。此处与其他主人入口共用文字会话。')))];
+      muted(limen?'图片只用于本轮。当前角色与命令行共用文字会话。':'图片只用于本轮。此处与其他主人入口共用文字会话。')))];
 }
 
 async function modeEditor(role) {
@@ -463,7 +479,7 @@ async function modeEditor(role) {
     edit.rows=5;edit.maxLength=6000;
     const write=async(action,restore)=>{
       const label=action==='save'?'保存':restore?'恢复第 '+restore+' 版':'恢复内置设置';
-      if (!await confirmChange(label+'「'+display(current.mode)+'」提示词？下次主人对话生效。')) return;
+      if (!await confirmChange(label+'「'+display(current.mode)+'」提示词？下次对话生效。')) return;
       await change('preset',{action,mode:current.mode,body:edit.value,revision:current.revision,restore});
       await show();notice('提示词已更新。');
     };
@@ -497,7 +513,7 @@ async function roles() {
     }));
   const controls=h('div','stack tight');
   const selected=select(info.items,info.active,'选择角色');
-  selected.append(Object.assign(h('option','','＋ 新建角色'),{value:''}));
+  if (!role.isolated) selected.append(Object.assign(h('option','','＋ 新建角色'),{value:''}));
   const switchMode=select(info.modes,info.mode,'模式');
   const save=async action=>{
     const value=name.value.trim();
@@ -518,10 +534,10 @@ async function roles() {
     }));
     if (info.canRollback) actions.push(button('回滚上一版',()=>save('rollback')));
     if (!base && info.name && info.name!==info.active) actions.push(button('删除角色',()=>save('delete'),'alert'));
-    controls.replaceChildren(title('角色卡',chip(base?'只读':info.revision?'第 '+info.revision+' 版':'新建')),
+    controls.replaceChildren(...[title('角色卡',chip(base?'只读':info.revision?'第 '+info.revision+' 版':'新建')),
       field('名称',name),field('内容',body),row(...actions),
       info.truncated?chip('当前预览已按上限截短','warn'):null,
-      !base && info.name?row(rename,small('重命名',async()=>{
+      !role.isolated && !base && info.name?row(rename,small('重命名',async()=>{
         const next=rename.value.trim();
         if (next && await confirmChange('将「'+info.name+'」改为「'+next+'」？未保存的正文会丢失。')) {
           await change('role',{action:'rename',name:info.name,body:next,revision:info.revision});
@@ -529,7 +545,7 @@ async function roles() {
         }
       })):null,
       muted(base?'默认角色来自档案或本机配置。可在左侧选择新建角色。':'章节标题加 [v1] 或 [v2] 可指定仿真模式，未标记的章节共享。'),
-      ...(info.prompt?[details('当前模式的提示词预览',info.prompt)]:[]));
+      info.prompt?details('当前模式的提示词预览',info.prompt):null].filter(Boolean));
   }
   selected.onchange=async()=>{
     try {
@@ -540,35 +556,38 @@ async function roles() {
   };
   draw();
   return [h('div','split',
-    stack(card(title('当前角色'),chip(display(info.active)),field('浏览与编辑',selected)),card(title('会话模式'),switchMode,
+    stack(card(title('当前角色'),chip(role.isolated?info.active:display(info.active)),
+      role.isolated?muted('可直接编辑角色说明。新建或切换角色时，用 --role <名称> 重新启动。每个角色独立保存会话与记忆。'):field('浏览与编辑',selected)),card(title('会话模式'),switchMode,
       button('应用模式',async()=>{
-        if (!await confirmChange('将主人会话切换到「'+display(switchMode.value)+'」模式？')) return;
+        if (!await confirmChange('将当前会话切换到「'+display(switchMode.value)+'」模式？')) return;
         await change('role',{action:'mode',name:switchMode.value});await show();notice('模式已切换。');
       })),budget),stack(card(controls),await modeEditor(role)))];
 }
 async function memory(data) {
   const signal=pageLife.signal;
   const state=await view('memory');
-  const note=input('希望 Denia 记住的事'),query=input('搜索对话和笔记'),found=h('pre','');
+  const note=input('希望 '+(data.isolatedRole??product)+' 记住的事'),query=input('搜索对话和笔记'),found=h('pre','');
   const search=async()=>{
     if (!query.value.trim()) return;
     const result=await cmd('/recall '+query.value.trim());found.textContent=result.reply;
   };
   const entries=state.notes.map(text=>item(text,'',small('移除',async()=>{
-    if (await confirmChange('移除这条主人笔记？\n'+text)) {await change('remove-note',{note:text});await show();}
+    if (await confirmChange('移除这条笔记？\n'+text)) {await change('remove-note',{note:text});await show();}
   })));
   return [grid(card(title('回忆',chip(state.recall?'历史可用':'历史已停用',state.recall)),
     row(query,button('查找',search,'primary')),found,
     muted(data.profile.migrated?'已载入迁移档案，共 '+state.cards+' 条记忆卡。':'正在使用本机独立档案。')),
     card(title('记下一件事'),note,row(button('加入笔记',async()=>{
       if (!note.value.trim() || note.value.length>500) return notice('请输入 1 到 500 个字。',true);
-      if (await confirmChange('保存为主人笔记？\n'+note.value)) {await cmd('/remember '+note.value,true);await show();}
+      if (await confirmChange('保存为笔记？\n'+note.value)) {await cmd('/remember '+note.value,true);await show();}
     },'primary')))),
     card(title('最近笔记',chip(entries.length)),list(entries,'还没有笔记。')),
     ...await memories(ui,data,signal),
-    card(title('清除主人上下文'),muted('清除当前主人所有会话、角色和笔记，重置相关插件记忆并停用历史召回。原始迁移档案和私人日记会保留。'),
+    card(title(limen?'清除当前角色的内容':'清除主人上下文'),muted(limen?
+      '清除当前角色的说明、模式提示词、会话内容和笔记。其他角色不受影响。':
+      '清除当前主人所有会话、角色和笔记，重置相关插件记忆并停用历史召回。原始迁移档案和私人日记会保留。'),
       row(button('清除上下文',async()=>{
-        if (!await confirmChange('将清除所有主人会话的本机上下文，无法撤销。继续吗？')) return;
+        if (!await confirmChange(limen?'清空当前角色的说明、会话内容和笔记？无法撤销。':'将清除所有主人会话的本机上下文，无法撤销。继续吗？')) return;
         await cmd('/forget',true);await show();
       },'alert')))];
 }

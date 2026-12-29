@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-product="{{product}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <title>Denia · 私人工作台</title>
+  <title>{{product}} · 私人工作台</title>
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/app.js"></script>
 </head>
@@ -46,18 +46,18 @@
     <section class="login">
       <div class="cover"><svg viewBox="0 0 800 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#evening"/></svg></div>
       <form id="access">
-        <div class="brand"><svg><use href="#leaf"/></svg>Denia</div>
+        <div class="brand"><svg><use href="#leaf"/></svg>{{product}}</div>
         <h1>打开私人工作台</h1>
         <p class="muted">使用本机管理令牌连接。关闭或刷新页面后需要重新输入。</p>
         <label>管理令牌<input id="token" type="password" autocomplete="off" minlength="32" maxlength="256" required autofocus></label>
-        <button class="primary wide" type="submit">连接 Denia</button>
+        <button class="primary wide" type="submit">连接 {{product}}</button>
         <div id="login-error" role="alert"></div>
       </form>
     </section>
   </main>
   <div id="shell" hidden>
     <aside>
-      <div class="brand"><svg><use href="#leaf"/></svg>Denia</div>
+      <div class="brand"><svg><use href="#leaf"/></svg>{{product}}</div>
       <nav id="nav" aria-label="工作台"></nav>
       <div class="sidebar-foot"><span id="version"></span><button id="logout">退出</button></div>
     </aside>

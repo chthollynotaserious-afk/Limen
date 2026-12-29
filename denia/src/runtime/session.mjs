@@ -101,8 +101,8 @@ export async function openSession({config,identity,send:transport,log,options}) 
       profile=openContinuity(DATA_ROOT,owner,self);
     }
     fs.mkdirSync(STATE_DIR,{recursive:true,mode:0o700});
-    store=openStore(room);
-    store.bindOwner(room,evolving || migrated);
+    store=openStore(room,options.isolatedRole);
+    store.bindOwner(room,evolving || migrated || !!options.isolatedRole);
     if (options.newWorkspace===true) store.threads.rotate([room,...[...allowed].map(key=>identity.scope(key))]);
     if (!options.chat && config.model) {
       router=modelRouter({providers:[{...config.model,id:'local'}],routes:{owner:['local']},cooldownMs:0},store.usage,{preferences:store.choices,log});

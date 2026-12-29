@@ -9,13 +9,17 @@ const modes=Object.freeze({
   focus:'专注模式。只围绕当前问题回答，先给结论，再简要说明依据。',
   brief:'用一句简短自然的话回应，优先保留关键事实。',
 });
-export function roleBook(db) {
+export function roleBook(db,isolatedRole) {
+  if (isolatedRole!==undefined && !nameOK(isolatedRole)) throw Error('INVALID_ROLE');
   db.exec(`CREATE TABLE IF NOT EXISTS role_cards(room TEXT,name TEXT,revision INTEGER,body TEXT,previous TEXT,
     PRIMARY KEY(room,name));
     CREATE TABLE IF NOT EXISTS role_limits(room TEXT PRIMARY KEY,chars INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS mode_prompts(room TEXT,mode TEXT,revision INTEGER,body TEXT,at INTEGER,PRIMARY KEY(room,mode,revision));
     CREATE TABLE IF NOT EXISTS role_state(room TEXT PRIMARY KEY,active TEXT,mode TEXT);`);
-  const state=room=>db.prepare('SELECT active,mode FROM role_state WHERE room=?').get(room)??{active:'default',mode:'reserved2'};
+  const state=room=>{
+    const saved=db.prepare('SELECT active,mode FROM role_state WHERE room=?').get(room);
+    return {active:isolatedRole??saved?.active??'default',mode:saved?.mode??'reserved2'};
+  };
   const get=(room,name)=>db.prepare('SELECT * FROM role_cards WHERE room=? AND name=?').get(room,name);
   const limit=room=>db.prepare('SELECT chars FROM role_limits WHERE room=?').get(room)?.chars??6000;
   function atomic(fn) {
@@ -48,6 +52,13 @@ export function roleBook(db) {
     });
   }
   function change(room,action,name,body,revision) {
+    // The CLI and every authenticated transport share this write boundary.
+    // Changing character requires opening its own workspace and memory store.
+    if (isolatedRole && !['mode','limit'].includes(action)) {
+      if (name!==isolatedRole) return false;
+      if (action==='use') return true;
+      if (!['save','rollback'].includes(action)) return false;
+    }
     const s=state(room);
     if (action==='limit') {
       if (!Number.isInteger(name) || name<1000 || name>20000 || (revision!==undefined && revision!==limit(room))) return false;
@@ -60,7 +71,7 @@ export function roleBook(db) {
       const item=get(room,name);
       if (revision!==undefined && revision!==(item?.revision??0)) return false;
       if (action==='save') {
-        if (typeof body!=='string' || !body.trim() || Buffer.byteLength(body)>65536 || safeText(body)!==body || body.includes('\0')) return false;
+        if (typeof body!=='string' || (!isolatedRole && !body.trim()) || Buffer.byteLength(body)>65536 || safeText(body)!==body || body.includes('\0')) return false;
         if (!item && db.prepare('SELECT COUNT(*) n FROM role_cards WHERE room=?').get(room).n>=48) return false;
         return !!db.prepare(`INSERT INTO role_cards VALUES (?,?,1,?,NULL)
           ON CONFLICT(room,name) DO UPDATE SET previous=body,body=excluded.body,revision=revision+1`).run(room,name,body.trim()).changes;
@@ -87,19 +98,22 @@ export function roleBook(db) {
   function view(room,name,base) {
     const {active,mode}=state(room);
     name??=active;
+    if (isolatedRole && name!==isolatedRole) return null;
     const row=name==='default'?{body:base,revision:0}:nameOK(name)?get(room,name):null;
     const format=mode==='reserved' || mode==='chat'?'v1':'v2';
-    const source=selectRoleText(row?.body??'',format)||(row?.body?selectRoleText(base,format):base)||'你是 Denia。';
+    const selected=selectRoleText(row?.body??'',format);
+    const source=selected || (isolatedRole?base:(row?.body?selectRoleText(base,format):base)||'你是 Denia。');
     const maxInjectChars=limit(room);
     const points=Array.from(source);
     const text=points.slice(0,maxInjectChars).join('');
     const instruction=preset(room,mode).body;
-    return {active,mode,name,maxInjectChars,truncated:points.length>maxInjectChars,body:row?.body??'',revision:row?.revision??0,canRollback:!!row?.previous,
+    return {active,mode,name,maxInjectChars,truncated:points.length>maxInjectChars,body:row?.body??'',revision:row?.revision??0,canRollback:row?.previous!=null,
       prompt:instruction?text+'\n'+instruction:text,
       modes:Object.keys(modes),sections:roleSectionReport(row?.body??'',format),
-      items:['default',...db.prepare('SELECT name FROM role_cards WHERE room=? ORDER BY name').all(room).map(x=>x.name)]};
+      ...(isolatedRole?{isolated:true}:{}),
+      items:isolatedRole?[isolatedRole]:['default',...db.prepare('SELECT name FROM role_cards WHERE room=? ORDER BY name').all(room).map(x=>x.name)]};
   }
-  return {state,view,change,preset,editPreset,clear(room) {
+  return {state,view,change,preset,editPreset,isolatedRole,clear(room) {
     db.prepare('DELETE FROM mode_prompts WHERE room=?').run(room);
     db.prepare('DELETE FROM role_limits WHERE room=?').run(room);
     db.prepare('DELETE FROM role_state WHERE room=?').run(room);
@@ -132,7 +146,12 @@ export function roleCommand(text,{room,store,persona}) {
     if (name!==undefined && (body || !/^\d+$/.test(name) || !change(room,'limit',Number(name)))) return '请输入 1000～20000 之间的整数。';
     return '角色卡注入上限 '+view(room,undefined,persona).maxInjectChars+' 字。';
   }
-  if (op==='show') return view(room,name,persona).body||'未找到角色。';
+  if (op==='show') {
+    const role=view(room,name,persona);
+    return role?.body || (role?.isolated?'这是空白角色。':'未找到角色。');
+  }
   if (['save','delete','use','rollback','rename'].includes(op) && change(room,op,name,body)) return '角色设置已更新，当前 '+state(room).active;
+  if (store.roles.isolatedRole) return '当前角色 '+store.roles.isolatedRole+
+    '。用 /role save '+store.roles.isolatedRole+' <角色说明> 编辑，或重新启动时用 --role <名称> 打开另一份独立档案。';
   return '用法 /role list | show [名称] | save <名称> <内容> | use <名称> | rename <名称> <新名称> | limit [字数] | rollback <名称> | delete <未使用的名称>';
 }

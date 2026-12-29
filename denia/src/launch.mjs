@@ -19,7 +19,7 @@ export async function launch({product,workbench,serve,prepare}) {
     const signal=AbortSignal.any([lifetime.signal,cycle.signal]);
     let next;
     const file=dataPath('config.json');
-    const {config,welcome}=previous??await prepare(file);
+    const {config,welcome,identity,isolatedRole}=previous??await prepare(file);
     if (workbench && config.adminPort===undefined) throw Error('ADMIN_CONFIG');
     let channel,lines,api,core,closing;
     const send=async (key,text)=>{
@@ -41,7 +41,8 @@ export async function launch({product,workbench,serve,prepare}) {
     const abort=()=>{lines?.close();core?.close().catch(()=>{});};
     signal.addEventListener('abort',abort,{once:true});
     try {
-      core=await createDenia(config,send,undefined,{sendMedia,channel:()=>channel,signal,newWorkspace:previous?.newWorkspace});
+      core=await createDenia(config,send,undefined,{identity,isolatedRole,sendMedia,
+        channel:()=>channel,signal,newWorkspace:previous?.newWorkspace});
       signal.throwIfAborted();
       const service=serve&&config.adminMaintenance===true?{
         adminPort:previous?.adminPort,
@@ -72,7 +73,10 @@ export async function launch({product,workbench,serve,prepare}) {
       } else {
         lines=createInterface({input:process.stdin,crlfDelay:Infinity});
         process.stderr.write(codePrefix+'_READY\n');
-        if (process.stdin.isTTY) process.stdout.write(product+' · /help 查看命令，/exit 退出\n');
+        if (process.stdin.isTTY) {
+          process.stdout.write(product+' · /help 查看命令，/exit 退出\n');
+          if (isolatedRole) process.stdout.write('当前角色 '+isolatedRole+' · /role save '+isolatedRole+' <角色说明>\n');
+        }
         for await (const line of lines) {
           if (line==='/exit' || signal.aborted) break;
           await receive(undefined,line);
@@ -93,7 +97,8 @@ export async function launch({product,workbench,serve,prepare}) {
       do {next=await main(next);} while (next && !lifetime.signal.aborted);
     } finally {release();}
   } catch(error) {
-    const code=/^(?:(?:ONEBOT_|MODEL_|WORKBENCH_|DENIA_HOME_|LIMEN_)[A-Z_0-9]+|DENIA_STOP_FAILED|SERVICE_LISTENER_REQUIRED|INVALID_START_MODE|(?:CONSOLE|ADMIN|TOOLS|APP)_CONFIG)$/.test(error.message)?error.message:codePrefix+'_START_FAILED';
+    const code=product==='Limen' && error.message==='OWNER_BINDING_MISMATCH'?'LIMEN_PROFILE_MISMATCH':
+      /^(?:(?:ONEBOT_|MODEL_|WORKBENCH_|DENIA_HOME_|LIMEN_)[A-Z_0-9]+|DENIA_STOP_FAILED|SERVICE_LISTENER_REQUIRED|INVALID_START_MODE|(?:CONSOLE|ADMIN|TOOLS|APP)_CONFIG)$/.test(error.message)?error.message:codePrefix+'_START_FAILED';
     process.stderr.write((product==='Limen'?code.replace(/^DENIA_/,'LIMEN_'):code)+'\n');
     process.exitCode=1;
   } finally {

@@ -88,6 +88,7 @@ export async function ownerCommand(text,event,{key,room,store,host,life,profile,
   if (text === '/memory') return (store.notes(room).join('\n') || '暂无记录。');
   if (text === '/forget') {
     await forget();
+    if (store.roles.isolatedRole) return '已清空当前角色的说明、笔记和上下文。';
     return ('已清除本会话的笔记和上下文。' + (profile ? '本会话已停止调用历史记忆，原始存档保留。' : ''));
   }
   return undefined;

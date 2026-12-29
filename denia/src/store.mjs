@@ -19,7 +19,7 @@ function terms(text) {
   return [...meaningfulTokens(text.slice(0,2048))].filter(x => x.length >= 2 && x.length <= 64).slice(0,128);
 }
 
-export function openStore(scope) {
+export function openStore(scope,isolatedRole) {
   const file = dataPath('denia.sqlite');
   const db = new DatabaseSync(file);
   fs.chmodSync(file, 0o600);
@@ -45,7 +45,7 @@ export function openStore(scope) {
     CREATE TABLE IF NOT EXISTS muted_archive (room TEXT PRIMARY KEY);
     CREATE TABLE IF NOT EXISTS notes (room TEXT NOT NULL, note TEXT NOT NULL, UNIQUE(room,note));
   `);
-  const feed=sourceFeed(db),roles=roleBook(db),delivery=deliveryLog(db),notices=noticeInbox(db,scope??'');
+  const feed=sourceFeed(db),roles=roleBook(db,isolatedRole),delivery=deliveryLog(db),notices=noticeInbox(db,scope??'');
   const threads=createThreads(db);
   const archive=channelArchive(db),audit=operationJournal(db);
   return {
