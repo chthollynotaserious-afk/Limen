@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {randomUUID} from 'node:crypto';
+import {temporaryHome} from './fixture.mjs';
+
+test('management endpoints isolate the browser from credentials and external actions, validate edits and restore exact config',async t=>{
+  const root=temporaryHome(t);
+  const {createDenia}=await import('../src/core.mjs');
+  const {openEndpoints}=await import('../src/channels/endpoints.mjs');
+  const admin=process.env.DENIA_ADMIN_TOKEN=randomUUID(),consoleToken=process.env.DENIA_CONSOLE_TOKEN=randomUUID();
+  t.after(()=>{delete process.env.DENIA_ADMIN_TOKEN;delete process.env.DENIA_CONSOLE_TOKEN;});
+  const cfg={adminPort:0,consolePort:0,pluginCommands:true,pluginControl:true,adminSettings:true,
+    adminPlugins:['personality'],plugins:{personality:{enabled:true},'diary-dream':{enabled:true},
+      'local-work':{enabled:true},gmail:{enabled:false,credentialsFileName:'hidden-identity.json'}}};
+  const file=path.join(root,'config.json'),initial=JSON.stringify(cfg,null,3);
+  fs.writeFileSync(file,initial,{mode:0o600});
+  const core=await createDenia(cfg,()=>assert.fail('no outbound messages'),undefined,{chat:async()=>admin+' local-only'});
+  t.after(()=>core.close());
+  const api=await openEndpoints(core,cfg);
+  t.after(()=>api.close());
+  const origin='http://127.0.0.1:'+api.ports.admin;
+  const call=async(path,body,token=admin,headers={})=>{
+    const r=await fetch(origin+path,{method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,headers:{
+      'content-type':'application/json',authorization:'Bearer '+token,origin,...headers}});
+    const text=await r.text();
+    assert.ok(!text.includes(admin) && !text.includes('hidden-identity'));
+    return {status:r.status,...JSON.parse(text)};
+  };
+  const login=await fetch(origin);
+  assert.equal(login.status,200);
+  assert.match(login.headers.get('content-security-policy'),/frame-ancestors 'none'/);
+  assert.ok(!(await login.text()).includes(admin));
+  assert.equal((await call('/manage/overview',null,consoleToken)).status,403);
+  assert.equal((await call('/manage/overview',null,admin,{origin:'https://invalid.test'})).status,403);
+  assert.equal((await call('/manage/overview',null,admin,{'x-forwarded-host':'evil'})).status,403);
+  assert.equal((await call('/manage/overview')).data.status.activeCount,3);
+  assert.equal((await call('/manage/chat',{text:'/plugins'})).status,400);
+  assert.equal((await call('/manage/chat',{text:'独立对话'})).data.reply,'*** local-only');
+  assert.equal((await call('/manage/view',{name:'timeline'})).data[0].surface,'web');
+  assert.equal((await call('/manage/command',{text:'/plugin stop personality'})).status,428);
+  assert.match((await call('/manage/command',{text:'/plugin stop personality',confirm:true})).data.reply,/disabled/);
+  assert.match((await call('/manage/command',{text:'/plugin start personality',confirm:true})).data.reply,/active/);
+  const revision={name:'role',params:{action:'save',name:'安静',body:'安静的湖畔',revision:0},confirm:true};
+  assert.equal((await call('/manage/change',revision)).data.revision,1);
+  assert.equal((await call('/manage/change',revision)).status,409);
+  assert.equal((await call('/api/socialV2/local-work/wish',{confirm:true,params:{kind:'tag',note:'家里的物品'}})).ok,true);
+  assert.equal((await call('/api/dream/status')).ok,true);
+  assert.equal((await call('/api/voice/send',{confirm:true})).status,404);
+  assert.equal((await call('/api/visual-bridge/job',{confirm:true})).status,404);
+  assert.deepEqual((await call('/manage/diary',{})).data,[]);
+  const settings=(await call('/manage/settings')).data;
+  assert.equal(settings.maintenance,false);
+  assert.equal((await call('/api/restart',{})).status,403);
+  assert.equal((await call('/api/workspace/reset',{confirm:true})).status,403);
+  assert.ok(settings.fields.some(x=>x.plugin==='personality' && x.key==='style'));
+  const write=(changes,revision=settings.revision)=>call('/manage/configure',{confirm:true,revision,changes});
+  assert.equal((await write([{plugin:'gmail',key:'network',value:true}])).status,403);
+  assert.equal((await write([{plugin:'local-work',key:'maxCallsPerDay',value:99}])).status,400);
+  assert.equal(fs.readFileSync(file,'utf8'),initial);
+  const result=await write([{plugin:'local-work',key:'maxCallsPerDay',value:7}]);
+  assert.equal(result.data.canRestore,true);
+  assert.equal(JSON.parse(fs.readFileSync(file)).plugins['local-work'].maxCallsPerDay,7);
+  assert.equal((await write([{key:'life',value:true}])).status,409);
+  const restore=await call('/manage/configure',{revision:result.data.revision,restore:true,confirm:true});
+  assert.equal(restore.data.changed,false);
+  assert.equal(fs.readFileSync(file,'utf8'),initial);
+  const consoleUrl='http://127.0.0.1:'+api.ports.console+'/manage/settings';
+  assert.equal((await fetch(consoleUrl,{headers:{authorization:'Bearer '+consoleToken}})).status,404);
+});

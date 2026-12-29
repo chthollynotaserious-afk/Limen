@@ -1,0 +1,12 @@
+{
+  "items":[
+    {"id":"soft_homewear","name_zh":"浅灰柔软家居服","category":"cozy_home","season":"all"},
+    {"id":"daily_outfit","name_zh":"白衬衫与直筒牛仔裤","category":"casual","season":"all"},
+    {"id":"sage_jacket","name_zh":"鼠尾草绿外套和帆布包","category":"casual","season":"spring_autumn"},
+    {"id":"navy_coat","name_zh":"海军蓝长大衣和羊毛围巾","category":"seasonal","season":"winter"},
+    {"id":"linen_dress","name_zh":"米白亚麻连衣裙","category":"casual","season":"summer"},
+    {"id":"running_set","name_zh":"深灰运动套装和跑鞋","category":"sporty","season":"all"},
+    {"id":"black_suit","name_zh":"黑色正装与浅色衬衣","category":"formal","season":"all"},
+    {"id":"evening_blue","name_zh":"深蓝色晚礼服","category":"gown","season":"all"}
+  ]
+}

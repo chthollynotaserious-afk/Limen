@@ -1,0 +1,18 @@
+{
+  "id":"memory-book","name":"记忆书、证据与联想","version":"1.0.0","enabledByDefault":false,
+  "capabilities":["session:owner","state:own","commands:owner","help:section","status:hook","prompt:hook"],
+  "ports":["book"],
+  "configSchema":{"type":"object","unknownKeyPolicy":"reject","properties":{
+    "maxRecords":{"type":"integer","min":20,"max":2000,"default":500},
+    "collect":{"type":"boolean","default":false},
+    "includeArchive":{"type":"boolean","default":false},
+    "recall":{"type":"boolean","default":true},
+    "embedding":{"type":"object","unknownKeyPolicy":"reject","required":["endpoint","model"],"properties":{
+      "endpoint":{"type":"string","maxLength":256},"model":{"type":"string","minLength":1,"maxLength":100},
+      "tokenEnv":{"type":"string","maxLength":80},"autoQuery":{"type":"boolean","default":false},
+      "threshold":{"type":"number","min":0.2,"max":1,"default":0.65},
+      "timeoutMs":{"type":"integer","min":100,"max":30000,"default":5000}
+    }}
+  }},
+  "timeouts":{"promptHook":3500,"command":35000}
+}

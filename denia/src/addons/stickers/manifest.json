@@ -1,0 +1,45 @@
+{
+  "id": "stickers",
+  "name": "私人表情收藏与语义选图",
+  "version": "1.0.0",
+  "enabledByDefault": false,
+  "capabilities": [
+    "help:section",
+    "state:own",
+    "status:hook",
+    "commands:owner",
+    "inbound:hook",
+    "session:owner",
+    "reply:media",
+    "inbound:media"
+  ],
+  "configSchema": {
+    "type": "object",
+    "unknownKeyPolicy": "reject",
+    "properties": {
+      "automatic": {
+        "type": "boolean",
+        "default": false
+      },
+      "cooldownMinutes": {
+        "type": "integer",
+        "min": 1,
+        "max": 1440,
+        "default": 30
+      },
+      "limit": {
+        "type": "integer",
+        "min": 1,
+        "max": 120,
+        "default": 48
+      },
+      "recent": {
+        "type": "boolean",
+        "default": false
+      }
+    }
+  },
+  "timeouts": {
+    "command": 25000
+  }
+}

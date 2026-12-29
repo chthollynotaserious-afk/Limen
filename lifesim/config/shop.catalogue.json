@@ -1,0 +1,690 @@
+{
+  "catalogueId": "denia_virtual_shop_v1",
+  "currency": "virtual_credits",
+  "simulated": true,
+  "realMonetaryValue": false,
+  "items": [
+    {
+      "itemId": "basic_ingredients",
+      "name": "基础食材包",
+      "category": "food",
+      "unitPrice": 10,
+      "defaultQuantity": 6,
+      "visualAsset": "assets/food/basic_ingredients.png",
+      "simulated": true,
+      "realMonetaryValue": false
+    },
+    {
+      "itemId": "drinking_water_tea",
+      "name": "温水与茶包补充装",
+      "category": "drink",
+      "unitPrice": 6,
+      "defaultQuantity": 10,
+      "visualAsset": "assets/food/drinking_water_tea.png",
+      "simulated": true,
+      "realMonetaryValue": false
+    },
+    {
+      "itemId": "light_snacks",
+      "name": "日常小零食",
+      "category": "food",
+      "unitPrice": 8,
+      "defaultQuantity": 4,
+      "visualAsset": "assets/food/light_snacks.png",
+      "simulated": true,
+      "realMonetaryValue": false
+    },
+    {
+      "itemId": "matcha_latte_pack",
+      "name": "抹茶拿铁冲饮",
+      "category": "drink",
+      "unitPrice": 12,
+      "defaultQuantity": 4,
+      "visualAsset": "assets/food/matcha_latte_pack.png",
+      "simulated": true,
+      "realMonetaryValue": false
+    },
+    {
+      "itemId": "warm_soup_pack",
+      "name": "暖胃热汤食材包",
+      "category": "food",
+      "unitPrice": 14,
+      "defaultQuantity": 4,
+      "visualAsset": "assets/food/warm_soup_pack.png",
+      "simulated": true,
+      "realMonetaryValue": false
+    },
+    {
+      "itemId": "warm_desk_lamp",
+      "name": "暖光小台灯",
+      "category": "decoration",
+      "unitPrice": 25,
+      "defaultQuantity": 1,
+      "visualAsset": "assets/decor/warm_desk_lamp.png",
+      "simulated": true,
+      "realMonetaryValue": false,
+      "zones": [
+        "study_corner",
+        "bed_area",
+        "floor_living"
+      ],
+      "visual": "a warm-glow desk lamp"
+    },
+    {
+      "itemId": "plush_cushion",
+      "name": "柔软抱枕",
+      "category": "decoration",
+      "unitPrice": 18,
+      "defaultQuantity": 1,
+      "visualAsset": "assets/decor/plush_cushion.png",
+      "simulated": true,
+      "realMonetaryValue": false,
+      "zones": [
+        "floor_living",
+        "bed_area",
+        "study_corner"
+      ],
+      "visual": "a soft plush cushion"
+    },
+    {
+      "itemId": "small_potted_plant",
+      "name": "桌面小绿植",
+      "category": "decoration",
+      "unitPrice": 15,
+      "defaultQuantity": 1,
+      "visualAsset": "assets/decor/small_potted_plant.png",
+      "simulated": true,
+      "realMonetaryValue": false,
+      "zones": [
+        "study_corner",
+        "floor_living",
+        "kitchen_utility"
+      ],
+      "visual": "a small potted desk plant"
+    },
+    {
+      "itemId": "fabric_storage_basket",
+      "name": "布艺收纳筐",
+      "category": "decoration",
+      "unitPrice": 16,
+      "defaultQuantity": 1,
+      "visualAsset": "assets/decor/fabric_storage_basket.png",
+      "simulated": true,
+      "realMonetaryValue": false,
+      "zones": [
+        "floor_living",
+        "bed_area",
+        "study_corner"
+      ],
+      "visual": "a fabric storage basket"
+    },
+    {
+      "itemId": "soft_rug_runner",
+      "name": "浅色短绒地垫",
+      "category": "furniture",
+      "unitPrice": 30,
+      "defaultQuantity": 1,
+      "visualAsset": "assets/decor/soft_rug_runner.png",
+      "simulated": true,
+      "realMonetaryValue": false,
+      "zones": [
+        "floor_living",
+        "bed_area"
+      ],
+      "visual": "a light short-pile rug runner"
+    },
+    {
+      "itemId": "fairy_string_lights",
+      "name": "暖色串灯",
+      "category": "decoration",
+      "unitPrice": 20,
+      "defaultQuantity": 1,
+      "visualAsset": "assets/decor/fairy_string_lights.png",
+      "simulated": true,
+      "realMonetaryValue": false,
+      "zones": [
+        "floor_living",
+        "bed_area",
+        "study_corner"
+      ],
+      "visual": "warm fairy string lights"
+    },
+    {
+      "itemId": "low_side_table",
+      "name": "低矮边几",
+      "category": "furniture",
+      "unitPrice": 35,
+      "defaultQuantity": 1,
+      "visualAsset": "assets/decor/low_side_table.png",
+      "simulated": true,
+      "realMonetaryValue": false,
+      "zones": [
+        "floor_living",
+        "bed_area",
+        "study_corner"
+      ],
+      "visual": "a low side table"
+    },
+    {
+      "itemId": "tall_wall_cabinet",
+      "name": "高立墙柜",
+      "category": "furniture",
+      "unitPrice": 40,
+      "defaultQuantity": 1,
+      "isHighCabinet": true,
+      "visualAsset": "assets/decor/tall_wall_cabinet.png",
+      "simulated": true,
+      "realMonetaryValue": false,
+      "zones": [
+        "floor_living",
+        "bed_area"
+      ],
+      "visual": "a tall wall cabinet"
+    },
+    {
+      "itemId": "floor_cushion",
+      "name": "地板坐垫",
+      "category": "low_seating",
+      "unitPrice": 28,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "window_sunlight_spot",
+        "study_corner",
+        "bed_area"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a floor cushion"
+    },
+    {
+      "itemId": "bean_bag",
+      "name": "懒人椅（豆袋）",
+      "category": "low_seating",
+      "unitPrice": 90,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "window_sunlight_spot",
+        "study_corner"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a bean bag lounge chair"
+    },
+    {
+      "itemId": "floor_chair_low",
+      "name": "矮地板椅",
+      "category": "low_seating",
+      "unitPrice": 70,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "window_sunlight_spot",
+        "study_corner"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a low floor chair"
+    },
+    {
+      "itemId": "yoga_mat",
+      "name": "瑜伽垫",
+      "category": "low_seating",
+      "unitPrice": 30,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "window_sunlight_spot"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a rolled yoga mat"
+    },
+    {
+      "itemId": "sheer_curtain",
+      "name": "白纱帘",
+      "category": "window_decor",
+      "unitPrice": 35,
+      "defaultQuantity": 1,
+      "zones": [
+        "window_sunlight_spot"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "sheer white curtains"
+    },
+    {
+      "itemId": "linen_curtain",
+      "name": "亚麻窗帘",
+      "category": "window_decor",
+      "unitPrice": 45,
+      "defaultQuantity": 1,
+      "zones": [
+        "window_sunlight_spot"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "linen curtains"
+    },
+    {
+      "itemId": "window_plant",
+      "name": "窗台绿植",
+      "category": "window_decor",
+      "unitPrice": 22,
+      "defaultQuantity": 1,
+      "zones": [
+        "window_sunlight_spot"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a small plant on the windowsill"
+    },
+    {
+      "itemId": "sun_catcher",
+      "name": "挂窗彩色玻璃片",
+      "category": "window_decor",
+      "unitPrice": 18,
+      "defaultQuantity": 1,
+      "zones": [
+        "window_sunlight_spot"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a coloured glass sun catcher hanging in the window"
+    },
+    {
+      "itemId": "armchair",
+      "name": "单人扶手椅",
+      "category": "furniture",
+      "unitPrice": 260,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "study_corner"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "an armchair"
+    },
+    {
+      "itemId": "low_sofa_2seat",
+      "name": "双人小沙发",
+      "category": "furniture",
+      "unitPrice": 420,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a small two-seat sofa"
+    },
+    {
+      "itemId": "designer_lounge_chair",
+      "name": "设计师躺椅",
+      "category": "furniture",
+      "unitPrice": 780,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a designer lounge chair"
+    },
+    {
+      "itemId": "storage_ottoman",
+      "name": "收纳凳",
+      "category": "furniture",
+      "unitPrice": 60,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "bed_area"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a storage ottoman"
+    },
+    {
+      "itemId": "bedside_table",
+      "name": "矮床头柜",
+      "category": "furniture",
+      "unitPrice": 55,
+      "defaultQuantity": 1,
+      "zones": [
+        "bed_area"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a low bedside table"
+    },
+    {
+      "itemId": "low_bookshelf",
+      "name": "矮书架",
+      "category": "furniture",
+      "unitPrice": 120,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "study_corner"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a low bookshelf"
+    },
+    {
+      "itemId": "tall_bookshelf",
+      "name": "高书架",
+      "category": "furniture",
+      "unitPrice": 150,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "bed_area"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "isHighCabinet": true,
+      "visual": "a tall bookshelf"
+    },
+    {
+      "itemId": "walnut_desk",
+      "name": "胡桃木书桌",
+      "category": "furniture",
+      "unitPrice": 650,
+      "defaultQuantity": 1,
+      "zones": [
+        "study_corner"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a walnut desk"
+    },
+    {
+      "itemId": "rug_wool",
+      "name": "羊毛地毯",
+      "category": "furniture",
+      "unitPrice": 180,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "bed_area"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a wool rug"
+    },
+    {
+      "itemId": "floor_reading_lamp",
+      "name": "落地阅读灯",
+      "category": "decoration",
+      "unitPrice": 65,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "study_corner",
+        "bed_area"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a floor reading lamp"
+    },
+    {
+      "itemId": "wall_art_small",
+      "name": "小幅挂画",
+      "category": "decoration",
+      "unitPrice": 30,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "study_corner",
+        "bed_area"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a small framed print on the wall"
+    },
+    {
+      "itemId": "wall_art_large",
+      "name": "大幅画",
+      "category": "decoration",
+      "unitPrice": 85,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "bed_area"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a large framed artwork on the wall"
+    },
+    {
+      "itemId": "photo_wall",
+      "name": "照片墙",
+      "category": "decoration",
+      "unitPrice": 26,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "study_corner",
+        "bed_area"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a wall of small photos"
+    },
+    {
+      "itemId": "poster_set",
+      "name": "海报组",
+      "category": "decoration",
+      "unitPrice": 20,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "study_corner",
+        "bed_area"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a set of posters on the wall"
+    },
+    {
+      "itemId": "vinyl_player",
+      "name": "唱片机",
+      "category": "decoration",
+      "unitPrice": 150,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "study_corner"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a vinyl record player"
+    },
+    {
+      "itemId": "bt_speaker",
+      "name": "蓝牙音箱",
+      "category": "decoration",
+      "unitPrice": 60,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "study_corner",
+        "bed_area"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a bluetooth speaker"
+    },
+    {
+      "itemId": "mirror_full",
+      "name": "全身镜",
+      "category": "decoration",
+      "unitPrice": 75,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "bed_area"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a full-length mirror"
+    },
+    {
+      "itemId": "throw_blanket",
+      "name": "针织毯",
+      "category": "decoration",
+      "unitPrice": 38,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "bed_area"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a knitted throw blanket"
+    },
+    {
+      "itemId": "scented_candles",
+      "name": "香薰蜡烛",
+      "category": "decoration",
+      "unitPrice": 22,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "study_corner",
+        "bed_area"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "scented candles"
+    },
+    {
+      "itemId": "desk_organizer",
+      "name": "桌面收纳",
+      "category": "decoration",
+      "unitPrice": 28,
+      "defaultQuantity": 1,
+      "zones": [
+        "study_corner"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a desk organizer"
+    },
+    {
+      "itemId": "monitor_light_bar",
+      "name": "屏幕挂灯",
+      "category": "decoration",
+      "unitPrice": 40,
+      "defaultQuantity": 1,
+      "zones": [
+        "study_corner"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a monitor light bar"
+    },
+    {
+      "itemId": "board_games",
+      "name": "桌游合集",
+      "category": "decoration",
+      "unitPrice": 35,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a stack of board games"
+    },
+    {
+      "itemId": "plant_large",
+      "name": "大型绿植",
+      "category": "decoration",
+      "unitPrice": 55,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "study_corner",
+        "bed_area"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a large leafy houseplant"
+    },
+    {
+      "itemId": "flower_bouquet",
+      "name": "一束鲜花",
+      "category": "decoration",
+      "unitPrice": 18,
+      "defaultQuantity": 1,
+      "zones": [
+        "floor_living",
+        "study_corner",
+        "bed_area",
+        "kitchen_utility"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a bouquet of fresh flowers"
+    },
+    {
+      "itemId": "kettle",
+      "name": "电热水壶",
+      "category": "furniture",
+      "unitPrice": 25,
+      "defaultQuantity": 1,
+      "zones": [
+        "kitchen_utility"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "an electric kettle"
+    },
+    {
+      "itemId": "coffee_machine",
+      "name": "咖啡机",
+      "category": "furniture",
+      "unitPrice": 110,
+      "defaultQuantity": 1,
+      "zones": [
+        "kitchen_utility"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "a coffee machine"
+    },
+    {
+      "itemId": "ceramic_dinnerware",
+      "name": "陶瓷餐具套装",
+      "category": "decoration",
+      "unitPrice": 48,
+      "defaultQuantity": 1,
+      "zones": [
+        "kitchen_utility"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "ceramic dinnerware"
+    },
+    {
+      "itemId": "fridge_magnets",
+      "name": "冰箱贴",
+      "category": "decoration",
+      "unitPrice": 8,
+      "defaultQuantity": 1,
+      "zones": [
+        "kitchen_utility"
+      ],
+      "simulated": true,
+      "realMonetaryValue": false,
+      "visual": "fridge magnets"
+    }
+  ],
+  "currencyDisplay": "£",
+  "currencyNote": "虚拟英镑，纯模拟，无真实货币价值"
+}

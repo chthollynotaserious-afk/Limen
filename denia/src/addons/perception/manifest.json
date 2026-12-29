@@ -1,0 +1,171 @@
+{
+  "id": "perception",
+  "version": "1.0.0",
+  "name": "图片、文档、录音与视频理解",
+  "enabledByDefault": false,
+  "capabilities": [
+    "media:read",
+    "status:hook"
+  ],
+  "timeouts": {
+    "perceive": 200000
+  },
+  "configSchema": {
+    "type": "object",
+    "unknownKeyPolicy": "reject",
+    "properties": {
+      "targets": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^(?:group|private):[A-Za-z0-9_-]{1,64}$"
+        },
+        "default": []
+      },
+      "documents": {
+        "type": "boolean",
+        "default": false
+      },
+      "pdf": {
+        "type": "boolean",
+        "default": false
+      },
+      "ocr": {
+        "type": "boolean",
+        "default": false
+      },
+      "ocrLanguage": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9_+]{1,40}$",
+        "default": "eng"
+      },
+      "vision": {
+        "type": "object",
+        "unknownKeyPolicy": "reject",
+        "required": [
+          "endpoint"
+        ],
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 512
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 128,
+            "default": "local"
+          },
+          "tokenEnv": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "min": 100,
+            "max": 180000
+          },
+          "maxTokens": {
+            "type": "integer",
+            "min": 32,
+            "max": 2048,
+            "default": 420
+          }
+        }
+      },
+      "speech": {
+        "type": "object",
+        "unknownKeyPolicy": "reject",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 512
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 128,
+            "default": "local"
+          },
+          "tokenEnv": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "min": 100,
+            "max": 180000
+          },
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "openai",
+              "denia",
+              "whisper",
+              "sensevoice"
+            ],
+            "default": "openai"
+          },
+          "language": {
+            "type": "string",
+            "pattern": "^[a-zA-Z_-]{1,16}$",
+            "default": "auto"
+          },
+          "hotwords": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "maxItems": 32,
+            "default": []
+          },
+          "corrections": {
+            "type": "array",
+            "maxItems": 50,
+            "default": [],
+            "items": {
+              "type": "object",
+              "required": [
+                "from",
+                "to"
+              ],
+              "unknownKeyPolicy": "reject",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 48
+                },
+                "to": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 48
+                }
+              }
+            }
+          }
+        }
+      },
+      "videoTools": {
+        "type": "boolean",
+        "default": false
+      },
+      "video": {
+        "type": "boolean",
+        "default": false
+      },
+      "maxChars": {
+        "type": "integer",
+        "min": 128,
+        "max": 16000,
+        "default": 5000
+      },
+      "ocrPageMode": {
+        "type": "integer",
+        "min": 3,
+        "max": 13,
+        "default": 6
+      }
+    }
+  }
+}

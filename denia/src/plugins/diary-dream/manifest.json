@@ -1,0 +1,77 @@
+{
+  "id": "diary-dream",
+  "version": "1.0.0",
+  "name": "自主日记与 Dream 夜间自省调度",
+  "description": "接管自主日记（diary）与 Dream 夜间自省/晨间简报的定时调度与控制台路由",
+  "enabledByDefault": false,
+  "stateSubdir": "diary-dream",
+  "capabilities": [
+    "state:own",
+    "http:routes",
+    "status:hook",
+    "fs:outside-state",
+    "commands:owner",
+    "help:section",
+    "prompt:hook"
+  ],
+  "ports": [
+    "identity",
+    "briefs",
+    "night"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "diary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "busyWindowMs": {
+            "type": "integer",
+            "min": 1000,
+            "max": 3600000
+          }
+        }
+      },
+      "dream": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "busyWindowMs": {
+            "type": "integer",
+            "min": 1000,
+            "max": 3600000
+          },
+          "morningBriefMaxItems": {
+            "type": "integer",
+            "min": 1,
+            "max": 10
+          }
+        }
+      },
+      "manual": {
+        "type": "boolean",
+        "default": false
+      }
+    }
+  },
+  "timeouts": {
+    "start": 5000,
+    "stop": 5000,
+    "tick": 60000,
+    "route": 30000
+  }
+}

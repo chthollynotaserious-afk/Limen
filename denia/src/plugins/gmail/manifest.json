@@ -1,0 +1,88 @@
+{
+  "id": "gmail",
+  "version": "1.0.0",
+  "name": "Gmail 邮箱助手",
+  "description": "主人私聊 /邮件 命令（状态、待发草稿两步确认、续授权）与授权到期主动提醒",
+  "enabledByDefault": false,
+  "stateSubdir": "gmail",
+  "capabilities": [
+    "state:own",
+    "commands:owner",
+    "help:section",
+    "secrets"
+  ],
+  "ports": [
+    "background",
+    "notify"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "backgroundWatch": {
+        "type": "boolean",
+        "default": true
+      },
+      "checkEveryMs": {
+        "type": "integer",
+        "min": 60000,
+        "max": 86400000,
+        "default": 3600000
+      },
+      "initialCheckDelayMs": {
+        "type": "integer",
+        "min": 0,
+        "max": 3600000,
+        "default": 120000
+      },
+      "credentialsFileName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+        "default": "credentials.json"
+      },
+      "network": {
+        "type": "boolean",
+        "default": false
+      },
+      "mailbox": {
+        "type": "object",
+        "unknownKeyPolicy": "reject",
+        "properties": {
+          "read": {
+            "type": "boolean",
+            "default": false
+          },
+          "drafts": {
+            "type": "boolean",
+            "default": false
+          },
+          "organize": {
+            "type": "boolean",
+            "default": false
+          },
+          "recipients": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 254
+            },
+            "default": []
+          }
+        }
+      }
+    }
+  },
+  "timeouts": {
+    "start": 5000,
+    "stop": 5000,
+    "tick": 30000,
+    "command": 160000
+  }
+}

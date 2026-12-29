@@ -1,0 +1,106 @@
+{
+  "id": "wake-call",
+  "version": "1.0.0",
+  "name": "叫醒来电",
+  "description": "接管 wakeService 启停、/叫醒 主人命令、未接补发 QQ 语音定时轮询与状态/控制路由",
+  "enabledByDefault": false,
+  "stateSubdir": "wake-call",
+  "capabilities": [
+    "state:own",
+    "http:routes",
+    "commands:owner",
+    "help:section",
+    "status:hook"
+  ],
+  "ports": [
+    "background",
+    "notify",
+    "voice"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "backgroundWatch": {
+        "type": "boolean",
+        "default": true
+      },
+      "tickMs": {
+        "type": "integer",
+        "min": 5000,
+        "max": 3600000,
+        "default": 30000
+      },
+      "fallbackAfterMs": {
+        "type": "integer",
+        "min": 5000,
+        "max": 3600000,
+        "default": 90000
+      },
+      "fallbackWindowMs": {
+        "type": "integer",
+        "min": 60000,
+        "max": 86400000,
+        "default": 1200000
+      },
+      "generation": {
+        "type": "object",
+        "unknownKeyPolicy": "reject",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "tokenEnv": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "min": 100,
+            "max": 160000,
+            "default": 25000
+          },
+          "voice": {
+            "type": "string",
+            "maxLength": 100,
+            "default": "default"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 100,
+            "default": "local"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 96,
+            "default": "早上好，已经到{time}了，该起床啦。慢慢来，先喝口水吧。"
+          },
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "openai",
+              "voice"
+            ],
+            "default": "openai"
+          }
+        }
+      },
+      "wakePort": {
+        "type": "integer",
+        "min": 0,
+        "max": 65535
+      }
+    }
+  },
+  "timeouts": {
+    "start": 5000,
+    "stop": 5000,
+    "tick": 190000,
+    "route": 180000,
+    "command": 180000
+  }
+}

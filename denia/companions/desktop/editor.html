@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Denia · 本地文稿</title>
+<style>
+*{box-sizing:border-box}body{background:#eff3ef;color:#203737;font:18px/1.5 sans-serif;margin:0}
+header,main{max-width:850px;margin:auto;padding:18px 36px}
+header{display:flex;align-items:center;gap:16px}
+strong{font:600 25px/1 Georgia;color:#136052;margin-right:auto}
+main{background:#fff;border-radius:16px;border:1px solid #d3e2d9}
+input,textarea,button{font:inherit;background:white;color:inherit;outline-color:#187961}
+input,textarea{width:100%;border:0;padding:12px}input{font-size:25px;font-weight:600;border-bottom:1px solid #d3e2d9}
+textarea{height:396px;resize:none}button{border:1px solid #d3e2d9;padding:8px 20px;border-radius:9px}
+#save{background:#126457;color:#fff}small{color:#536d67}
+</style>
+<header><strong>Denia</strong><small id="state">本机文稿</small><button id="blank">新建</button><button id="save">另存副本</button></header>
+<main><input id="title" aria-label="标题" placeholder="文稿标题" maxlength="100" autocomplete="off">
+<textarea id="body" aria-label="正文" placeholder="在此输入正文…" maxlength="16000" spellcheck="false"></textarea></main>
+</html>

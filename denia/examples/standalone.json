@@ -1,0 +1,10 @@
+{
+  "life": true,
+  "background": false,
+  "pluginCommands": false,
+  "pluginControl": true,
+  "plugins": {
+    "local-work": { "enabled": true },
+    "voice": { "enabled": true }
+  }
+}

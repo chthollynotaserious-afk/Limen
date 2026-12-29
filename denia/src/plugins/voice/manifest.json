@@ -1,0 +1,313 @@
+{
+  "id": "voice",
+  "version": "1.0.0",
+  "name": "语音与 GPT-SoVITS 控制",
+  "description": "接管 gsvController、/api/voice/*、/api/gsv/*、/api/communication/* 路由与主人 /tts 命令",
+  "enabledByDefault": false,
+  "stateSubdir": "voice",
+  "capabilities": [
+    "state:own",
+    "http:routes",
+    "commands:owner",
+    "help:section",
+    "status:hook",
+    "fs:outside-state",
+    "calls:owner",
+    "reply:media"
+  ],
+  "ports": [
+    "background",
+    "identity",
+    "notify",
+    "calls",
+    "recording"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "idleWatch": {
+        "type": "boolean",
+        "default": true
+      },
+      "idleMinutes": {
+        "type": "integer",
+        "min": 1,
+        "max": 1440,
+        "default": 20
+      },
+      "idleCheckIntervalMs": {
+        "type": "integer",
+        "min": 10000,
+        "max": 3600000,
+        "default": 300000
+      },
+      "minAvailableMb": {
+        "type": "integer",
+        "min": 0,
+        "max": 65536,
+        "default": 3600
+      },
+      "maxSelfStartsPerHour": {
+        "type": "integer",
+        "min": 0,
+        "max": 60,
+        "default": 6
+      },
+      "startTimeoutMs": {
+        "type": "integer",
+        "min": 5000,
+        "max": 600000,
+        "default": 180000
+      },
+      "stateFileName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+        "default": "gsv-control.json"
+      },
+      "callPort": {
+        "type": "integer",
+        "min": 0,
+        "max": 65535
+      },
+      "callTimeoutMs": {
+        "type": "integer",
+        "min": 100,
+        "max": 300000,
+        "default": 60000
+      },
+      "voiceDelivery": {
+        "type": "boolean",
+        "default": false
+      },
+      "callAuth": {
+        "type": "string",
+        "enum": [
+          "bearer",
+          "internal"
+        ],
+        "default": "bearer"
+      },
+      "replyMode": {
+        "type": "string",
+        "enum": [
+          "text",
+          "rules",
+          "voice"
+        ],
+        "default": "text"
+      },
+      "synthesis": {
+        "type": "object",
+        "unknownKeyPolicy": "reject",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "tokenEnv": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "min": 100,
+            "max": 180000,
+            "default": 60000
+          },
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "openai",
+              "sovits",
+              "espeak",
+              "melo"
+            ],
+            "default": "openai"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 128,
+            "default": "local"
+          },
+          "voice": {
+            "type": "string",
+            "maxLength": 128,
+            "default": "default"
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 16,
+            "default": "zh"
+          },
+          "refAudio": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "promptText": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "speed": {
+            "type": "integer",
+            "min": 80,
+            "max": 320,
+            "default": 155
+          }
+        }
+      },
+      "packs": {
+        "type": "array",
+        "maxItems": 32,
+        "items": {
+          "type": "object",
+          "unknownKeyPolicy": "reject",
+          "required": [
+            "id",
+            "name",
+            "provider"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,31}$"
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 64,
+              "minLength": 1
+            },
+            "dailyChars": {
+              "type": "integer",
+              "min": 0,
+              "max": 10000000,
+              "default": 10000
+            },
+            "provider": {
+              "type": "object",
+              "unknownKeyPolicy": "reject",
+              "properties": {
+                "endpoint": {
+                  "type": "string",
+                  "maxLength": 512
+                },
+                "tokenEnv": {
+                  "type": "string"
+                },
+                "timeoutMs": {
+                  "type": "integer",
+                  "min": 100,
+                  "max": 180000,
+                  "default": 60000
+                },
+                "protocol": {
+                  "type": "string",
+                  "enum": [
+                    "openai",
+                    "sovits",
+                    "espeak",
+                    "melo"
+                  ],
+                  "default": "openai"
+                },
+                "model": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "default": "local"
+                },
+                "voice": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "default": "default"
+                },
+                "language": {
+                  "type": "string",
+                  "maxLength": 16,
+                  "default": "zh"
+                },
+                "refAudio": {
+                  "type": "string",
+                  "maxLength": 512
+                },
+                "promptText": {
+                  "type": "string",
+                  "maxLength": 512
+                },
+                "speed": {
+                  "type": "integer",
+                  "min": 80,
+                  "max": 320,
+                  "default": 155
+                }
+              }
+            },
+            "control": {
+              "type": "object",
+              "required": [
+                "endpoint"
+              ],
+              "unknownKeyPolicy": "reject",
+              "properties": {
+                "endpoint": {
+                  "type": "string",
+                  "maxLength": 512
+                },
+                "tokenEnv": {
+                  "type": "string"
+                },
+                "timeoutMs": {
+                  "type": "integer",
+                  "min": 100,
+                  "max": 180000,
+                  "default": 60000
+                }
+              }
+            },
+            "offlineSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      },
+      "audioCalls": {
+        "type": "boolean",
+        "default": false
+      },
+      "engineControl": {
+        "type": "object",
+        "required": [
+          "endpoint"
+        ],
+        "unknownKeyPolicy": "reject",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "tokenEnv": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "min": 100,
+            "max": 180000,
+            "default": 60000
+          }
+        }
+      }
+    }
+  },
+  "timeouts": {
+    "start": 10000,
+    "stop": 10000,
+    "tick": 30000,
+    "route": 180000,
+    "command": 30000
+  }
+}

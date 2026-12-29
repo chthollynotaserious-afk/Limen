@@ -1,0 +1,360 @@
+{
+  "id": "nlr",
+  "version": "1.0.0",
+  "name": "出站自然语言润色与安全网（NLR）",
+  "description": "出站去模板润色、影子观测（outboundShadow）与高危话题安全网兜底（safetyNet）",
+  "enabledByDefault": false,
+  "stateSubdir": "nlr",
+  "capabilities": [
+    "state:own",
+    "outbound:transform",
+    "status:hook",
+    "model:text"
+  ],
+  "ports": [
+    "localFetch"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "off",
+          "passthrough",
+          "shadow",
+          "active"
+        ],
+        "default": "shadow"
+      },
+      "outboundShadow": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "outboundActive": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "safetyNet": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "off",
+              "shadow",
+              "active"
+            ],
+            "default": "shadow"
+          },
+          "log": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "default": true
+              },
+              "dir": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      },
+      "api": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "baseUrl": {
+            "type": "string",
+            "minLength": 1
+          },
+          "chatPath": {
+            "type": "string",
+            "minLength": 1
+          },
+          "healthPath": {
+            "type": "string",
+            "minLength": 1
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "min": 100,
+            "max": 60000
+          },
+          "temperature": {
+            "type": "number",
+            "min": 0,
+            "max": 2
+          },
+          "topP": {
+            "type": "number",
+            "min": 0,
+            "max": 1
+          },
+          "maxTokensMin": {
+            "type": "integer",
+            "min": 1,
+            "max": 2048
+          },
+          "maxTokensMax": {
+            "type": "integer",
+            "min": 1,
+            "max": 4096
+          },
+          "tokensPerChar": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10
+          },
+          "maxTokensPad": {
+            "type": "integer",
+            "min": 0,
+            "max": 512
+          },
+          "enableThinking": {
+            "type": "boolean"
+          },
+          "maxConcurrent": {
+            "type": "integer",
+            "min": 1,
+            "max": 16
+          }
+        }
+      },
+      "limits": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "minInputChars": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000
+          },
+          "maxInputChars": {
+            "type": "integer",
+            "min": 1,
+            "max": 10000
+          }
+        }
+      },
+      "detector": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "threshold": {
+            "type": "number",
+            "min": 0,
+            "max": 100
+          },
+          "rulesPath": {
+            "type": "string",
+            "minLength": 1
+          },
+          "skipScenes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ruleEdits": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "fallbackToRuleEdit": {
+            "type": "boolean"
+          }
+        }
+      },
+      "prompt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "guard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "maxExpansionRatio": {
+            "type": "number",
+            "min": 0.5,
+            "max": 10
+          },
+          "shortTextChars": {
+            "type": "integer",
+            "min": 1,
+            "max": 200
+          },
+          "shortTextMaxGrowth": {
+            "type": "integer",
+            "min": 0,
+            "max": 100
+          },
+          "minPreserveSegment": {
+            "type": "number",
+            "min": 0,
+            "max": 1
+          },
+          "minPreserveWhole": {
+            "type": "number",
+            "min": 0,
+            "max": 1
+          },
+          "maxNovelCharRatio": {
+            "type": "number",
+            "min": 0,
+            "max": 1
+          },
+          "maxNovelCharsAbs": {
+            "type": "integer",
+            "min": 0,
+            "max": 100
+          },
+          "minScoreDrop": {
+            "type": "number",
+            "min": 0,
+            "max": 10
+          }
+        }
+      },
+      "breaker": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "failureThreshold": {
+            "type": "integer",
+            "min": 1,
+            "max": 100
+          },
+          "cooldownMs": {
+            "type": "integer",
+            "min": 100,
+            "max": 3600000
+          }
+        }
+      },
+      "log": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "dir": {
+            "type": "string",
+            "minLength": 1
+          },
+          "storeText": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "distill": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": false
+          },
+          "dir": {
+            "type": "string",
+            "minLength": 1
+          },
+          "skipScenes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "maxChars": {
+            "type": "integer",
+            "min": 1,
+            "max": 10000
+          },
+          "negativeSampleRate": {
+            "type": "number",
+            "min": 0,
+            "max": 1
+          }
+        }
+      },
+      "useRouter": {
+        "type": "boolean",
+        "default": false
+      },
+      "ranker": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "endpoint"
+        ],
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tokenEnv": {
+            "type": "string",
+            "minLength": 1
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "min": 100,
+            "max": 30000
+          },
+          "marginThreshold": {
+            "type": "number",
+            "min": 0,
+            "max": 1000
+          }
+        }
+      }
+    }
+  },
+  "timeouts": {
+    "start": 5000,
+    "stop": 5000,
+    "outbound": 15000
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "id": "billing-watch",
+  "version": "1.0.0",
+  "name": "账单余额监控与充值助手",
+  "description": "主人私聊 /余额、/充值、/千问登录 命令与低余额/到账定时轮询提醒",
+  "enabledByDefault": false,
+  "stateSubdir": "billing-watch",
+  "capabilities": [
+    "state:own",
+    "commands:owner",
+    "help:section",
+    "fs:outside-state",
+    "secrets"
+  ],
+  "ports": [
+    "background",
+    "notify",
+    "privateRoot"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "backgroundWatch": {
+        "type": "boolean",
+        "default": true
+      },
+      "configPath": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "credentialsPath": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "stateFileName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+        "default": "billing-state.json"
+      },
+      "network": {
+        "type": "boolean",
+        "default": false
+      },
+      "qwenCli": {
+        "type": "object",
+        "unknownKeyPolicy": "reject",
+        "properties": {
+          "account": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.@+-]{3,100}$"
+          },
+          "login": {
+            "type": "boolean",
+            "default": false
+          },
+          "orders": {
+            "type": "boolean",
+            "default": false
+          },
+          "maxAmount": {
+            "type": "integer",
+            "min": 1,
+            "max": 10000,
+            "default": 200
+          }
+        }
+      },
+      "gateway": {
+        "type": "object",
+        "unknownKeyPolicy": "reject",
+        "properties": {
+          "account": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.@+-]{3,100}$"
+          },
+          "login": {
+            "type": "boolean",
+            "default": false
+          },
+          "orders": {
+            "type": "boolean",
+            "default": false
+          },
+          "maxAmount": {
+            "type": "integer",
+            "min": 1,
+            "max": 10000,
+            "default": 200
+          },
+          "endpoint": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "tokenEnv": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "min": 100,
+            "max": 7000
+          },
+          "deepseek": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    }
+  },
+  "timeouts": {
+    "start": 5000,
+    "stop": 5000,
+    "tick": 330000,
+    "command": 30000
+  }
+}

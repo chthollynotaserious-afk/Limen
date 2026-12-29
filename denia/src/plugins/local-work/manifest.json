@@ -1,0 +1,87 @@
+{
+  "id": "local-work",
+  "version": "1.0.0",
+  "name": "本地整理",
+  "description": "空闲时段通过授权的本地模型整理日记和生活经历，只生成草稿",
+  "enabledByDefault": false,
+  "stateSubdir": "local-work",
+  "stopFileName": "local-work.off",
+  "capabilities": [
+    "state:own",
+    "http:routes",
+    "mcp:tools",
+    "llm:local-inference",
+    "materials:self-diary",
+    "materials:self-lifesim",
+    "model:text"
+  ],
+  "ports": [
+    "background"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "windowStart": {
+        "type": "string",
+        "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+      },
+      "windowEnd": {
+        "type": "string",
+        "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+      },
+      "maxCallsPerDay": {
+        "type": "integer",
+        "min": 0,
+        "max": 24
+      },
+      "maxMinutesPerDay": {
+        "type": "integer",
+        "min": 0,
+        "max": 60
+      },
+      "maxCallSeconds": {
+        "type": "integer",
+        "min": 1,
+        "max": 180
+      },
+      "maxPromptChars": {
+        "type": "integer",
+        "min": 100,
+        "max": 1200
+      },
+      "maxOutputTokens": {
+        "type": "integer",
+        "min": 1,
+        "max": 80
+      },
+      "maxConcurrent": {
+        "type": "integer",
+        "min": 1,
+        "max": 1
+      },
+      "useRouter": {
+        "type": "boolean",
+        "default": false
+      },
+      "includeLifeFacts": {
+        "type": "boolean",
+        "default": false
+      },
+      "modelBaseUrl": {
+        "type": "string",
+        "maxLength": 256
+      }
+    }
+  },
+  "timeouts": {
+    "start": 5000,
+    "stop": 5000,
+    "tick": 190000,
+    "route": 10000
+  }
+}
