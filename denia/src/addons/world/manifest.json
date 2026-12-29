@@ -1,0 +1,10 @@
+{
+  "id":"world","version":"1.0.0","name":"模拟世界、旅行、习惯和家居",
+  "enabledByDefault":false,
+  "capabilities":["commands:owner","help:section","status:hook","prompt:hook","materials:self-lifesim"],
+  "configSchema":{"type":"object","unknownKeyPolicy":"reject","properties":{
+    "factMemory":{"type":"string","enum":["off","shadow","live"],"default":"off"},
+    "allowChanges":{"type":"boolean","default":false}
+  }},
+  "timeouts":{"command":70000}
+}

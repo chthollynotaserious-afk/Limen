@@ -1,0 +1,87 @@
+{
+  "id": "train-pipeline",
+  "version": "1.0.0",
+  "name": "离线训练与模型审批流水线",
+  "description": "主人私聊 /训练 命令（状态查询、队列检查、候选微调模型审批上线、拒绝与回滚）",
+  "enabledByDefault": false,
+  "stateSubdir": "train-pipeline",
+  "capabilities": [
+    "state:own",
+    "commands:owner",
+    "help:section",
+    "fs:outside-state",
+    "session:owner",
+    "status:hook"
+  ],
+  "ports": [
+    "identity"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "stagingDir": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "queueDir": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "stateFileName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+        "default": "train-pipeline.json"
+      },
+      "localSwitch": {
+        "type": "boolean",
+        "default": false
+      },
+      "collectOwner": {
+        "type": "boolean",
+        "default": false
+      },
+      "sampleLimit": {
+        "type": "integer",
+        "min": 1,
+        "max": 5000,
+        "default": 500
+      },
+      "trainer": {
+        "type": "object",
+        "unknownKeyPolicy": "reject",
+        "required": [
+          "endpoint"
+        ],
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "tokenEnv": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "min": 100,
+            "max": 120000,
+            "default": 30000
+          }
+        }
+      }
+    }
+  },
+  "timeouts": {
+    "start": 5000,
+    "stop": 5000,
+    "command": 900000
+  }
+}

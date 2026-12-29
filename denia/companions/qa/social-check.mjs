@@ -1,0 +1,172 @@
+import {save,home} from './profile.mjs';
+import {chromium} from 'playwright';
+import {randomUUID} from 'node:crypto';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+const root=process.cwd();
+const {createDenia}=await import(root+'/src/core.mjs');
+const {openEndpoints}=await import(root+'/src/channels/endpoints.mjs');
+const token=process.env.DENIA_ADMIN_TOKEN=randomUUID();
+process.env.DENIA_VISUAL_TOKEN=randomUUID();
+const target='group:club';
+const config={pluginCommands:true,adminPort:0,background:true,plugins:{
+  'room-outreach':{enabled:true,targets:[target],automatic:true,delivery:true,morning:{time:"08:00",target:"owner",name:"小青"}},
+  stickers:{enabled:true},
+  social:{enabled:true,targets:[target],mode:'normal'},
+  outbox:{enabled:true,targets:[target],scheduled:true,delivery:true},
+  selfie:{enabled:true,generation:{protocol:'worker',workerPort:0}},
+}};
+const sent=[],channel={contacts:async()=>[{id:'owner'}]};
+const core=await createDenia(config,(k,v)=>sent.push([k,v]),undefined,{
+  identity:{provider:'fixture',self:'bot',owner:'owner',groups:['club']},
+  channel:()=>channel,chat:async ms=>ms[0].content.includes('早安')?'早安呀！':'今晚有星空吗？',
+});
+const api=await openEndpoints(core,config);
+const origin='http://127.0.0.1:'+api.ports.admin;
+let browser;
+try {
+  await core.receive('河边散步','a',target,[],{userId:'a',addressed:true,mentioned:true});
+  assert.equal(sent.length,1);
+  browser=await chromium.launch({headless:true,args:['--disable-background-networking','--disable-sync','--no-first-run','--disable-default-apps']});
+  const page=await browser.newPage({viewport:{width:1440,height:960},locale:'zh-CN'});
+  const errors=[];page.on('pageerror',err=>errors.push(err.message));
+  page.setDefaultTimeout(6000);
+  await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+  await page.goto(origin);
+  const click=(name,el=page)=>el.getByRole('button',{name,exact:true}).first().click();
+  const confirm=()=>click('确认',page.locator('dialog'));
+  const snap=name=>page.screenshot({path:path.join(save,name+'.png'),fullPage:true});
+  const noScroll=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.fill('#token',token);await click('连接 Denia');
+  await page.locator('nav button[data-page="messages"]').click();
+  await click('暂停社交回复');await confirm();
+  await page.getByRole('button',{name:'恢复社交回复',exact:true}).waitFor();
+  assert.equal(core.owner.view('activity').paused,true);
+  await core.receive('夜航的船票','quiet',target,[],{userId:'a',addressed:true,mentioned:true});
+  assert.equal(sent.length,1);
+  await click('恢复社交回复');await confirm();
+  await page.getByRole('button',{name:'暂停社交回复',exact:true}).waitFor();
+  assert.equal(core.owner.view('activity').paused,false);
+  await click('整理未回复消息');await confirm();
+  await page.getByText('已整理 1 条 · 1 位成员',{exact:true}).waitFor();
+  assert.equal(core.owner.view('room-summary',{key:target}).excerpts[0].excerpt,'夜航的船票');
+  const topic=()=>page.getByText('开场背景与手动起草',{exact:true}).click();
+  await topic();
+  await page.getByPlaceholder('开场背景，仅限可公开内容').fill('这次在河边看星星');
+  await click('保存背景');await confirm();
+  await page.getByText(/已保存开场背景/).waitFor();
+  await topic();
+  await page.getByPlaceholder('下一次手动起草时提醒模型').fill('聊聊灯火');
+  await click('记录提醒');await confirm();
+  await page.getByText(/已记录后台提醒/).waitFor();
+  await topic();
+  await page.getByText('有待用提醒',{exact:true}).waitFor();
+  await click('生成审核草稿');await confirm();
+  await page.getByText(/仅供主人审核.*未发送/).waitFor();
+  assert.equal(sent.length,1);
+  assert.equal(core.owner.view('room-background',{key:target}).noteUntil,0);
+  await topic();
+  // A pause invalidates previous room activity. Only a new accepted turn
+  // can qualify this target for the optional automatic greeting below.
+  await core.receive('河边有灯吗？','resumed',target,[],{userId:'a',addressed:true,mentioned:true});
+  assert.deepEqual(sent.at(-1),[target,'今晚有星空吗？']);
+  assert.equal(sent.length,2);
+  await page.getByText('唤醒与消息合并 · 活跃',{exact:true}).click();
+  await page.getByLabel('唤醒模式').selectOption('diving');
+  await page.getByPlaceholder('消息合并秒数').fill('3');
+  await page.getByPlaceholder('关键词，用逗号分隔').fill('江边，早饭');
+  await click('保存唤醒设置');await confirm();
+  await page.getByText('唤醒与消息合并 · 潜水',{exact:true}).waitFor();
+  await click('标为已读');await confirm();
+  await page.getByText('已标为已读。').waitFor();
+  await page.getByText('唤醒限额 · 使用默认值').click();
+  await page.getByPlaceholder('每小时唤醒次数').fill('4');
+  await click('临时调整');await confirm();
+  await page.getByText('唤醒限额 · 临时设置').waitFor();
+  assert.equal(core.owner.view('rooms')[0].wakeLimits.hour,4);
+  await page.getByPlaceholder('每日发言上限').fill('3');
+  await click('设置上限');await confirm();
+  await page.getByText('今日已发 2 / 3').waitFor();
+  await page.getByLabel('群分层').first().selectOption('large');await click('应用分层');await confirm();
+  await page.getByText('大群',{exact:true}).first().waitFor();
+  await page.getByPlaceholder('本群的回应风格').fill('简短一些，聊得轻松一点。');await click('保存指引');await confirm();
+  await page.getByText('已更新本群发言指引。').waitFor();
+  await page.getByLabel('群分层').first().selectOption('small');await click('应用分层');await confirm();
+  await page.getByText('小群',{exact:true}).first().waitFor();
+  assert.equal(core.host.roomSpeech('group:club','check'),false);
+  await page.getByText('唤醒与消息合并 · 潜水',{exact:true}).click();
+  assert.equal(await page.getByPlaceholder('消息合并秒数').inputValue(),'3');
+  assert.equal(await page.getByPlaceholder('关键词，用逗号分隔').inputValue(),'江边，早饭');
+  await page.getByLabel('唤醒模式').selectOption('active');
+  await click('保存唤醒设置');await confirm();
+  await page.getByText('唤醒与消息合并 · 活跃',{exact:true}).waitFor();
+  assert.equal(core.host.roomSpeech('group:club','check'),true);
+  await page.getByLabel('投递频率').first().selectOption('weekly');
+  await page.getByLabel('星期').first().selectOption('3');
+  await page.getByPlaceholder('重复投递时刻').fill('10:20');
+  await page.getByPlaceholder('消息内容或素材编号').fill('一起散步');
+  await click('预览消息');await confirm();
+  await page.getByText(/每周三 10:20/).first().waitFor();
+  await click('确认排期');await confirm();
+  await page.getByText('已排期',{exact:true}).waitFor();
+  assert.equal(core.owner.view('outbox')[0].repeat.weekday,3);
+  await page.getByLabel('核验收件人').selectOption('group:club');
+  await page.getByPlaceholder('需要核对的原话').fill('一起散步');
+  await click('核对原话');await page.getByText('仍在排期',{exact:true}).waitFor();
+  await click('允许 group:club');await confirm();
+  await page.getByText('可参与问候',{exact:true}).waitFor();
+  await click('暂停问候');await confirm();
+  await page.getByRole('button',{name:'恢复问候',exact:true}).waitFor();
+  assert.equal(core.owner.view('autonomous').paused,true);
+  await click('启用每日早安');await confirm();
+  await page.getByRole('button',{name:'关闭每日早安',exact:true}).waitFor();
+  assert.equal(core.owner.view('autonomous').morning.scheduled,true);
+  await click('关闭每日早安');await confirm();
+  await page.getByRole('button',{name:'启用每日早安',exact:true}).waitFor();
+  await click('试发预览');await confirm();
+  await page.getByText(/上次试发 .*已受理/).waitFor();
+  assert.deepEqual(sent.pop(),['private:owner','小青，早安呀！']);
+
+  await noScroll();await snap('room-control');
+  await page.setViewportSize({width:390,height:844});
+  await noScroll();await snap('room-phone');
+  await page.getByLabel('投递频率').first().selectOption('daily');
+  await page.getByPlaceholder('重复投递时刻').fill('19:35');
+  await click('按上方时间修改');await confirm();
+  await page.getByText(/替换排期/).first().waitFor();
+  await click('确认排期');await confirm();
+  await page.getByText('已替换',{exact:true}).waitFor();
+  assert.equal(core.owner.view('outbox')[0].repeat.time,'19:35');
+  await click('取消排期');await confirm();await page.getByText('已取消',{exact:true}).waitFor();
+
+  await page.locator('nav button[data-page="media"]').click();
+  await page.getByPlaceholder('描述想拍的画面').fill('生活世界的窗台');
+  await click('预览场景');await confirm();await page.getByText(/等待领取/).first().waitFor();
+  await noScroll();await snap('drawing-phone');
+  await click('撤销任务');await confirm();
+  await page.getByText(/已撤销 ·/).waitFor();
+  assert.equal(core.owner.view('visual').jobs[0].state,'cancelled');
+  const bytes='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8qYAAAAASUVORK5CYII=';
+  await page.getByPlaceholder('上传表情图片').setInputFiles({name:'pixel.png',mimeType:'image/png',buffer:Buffer.from(bytes,'base64')});
+  await page.getByPlaceholder('表情标签，用空格分隔').fill('河岸 你好');
+  await click('保存到本机');await confirm();
+  await page.getByPlaceholder('表情画面描述').fill('一颗小像素');
+  await page.getByPlaceholder('表情情绪').fill('开心');
+  await click('保存表情笔记');await confirm();
+  await page.getByText('一颗小像素',{exact:true}).waitFor();
+  assert.equal(core.owner.view('stickers')[0].emotion,'开心');
+  await click('禁用表情');await confirm();
+  await page.getByRole('button',{name:'启用表情',exact:true}).waitFor();
+  assert.equal(core.owner.view('stickers')[0].available,false);
+  await click('启用表情');await confirm();
+  await page.getByRole('button',{name:'禁用表情',exact:true}).waitFor();
+  await page.getByPlaceholder('搜索情绪、标签或备注').fill('开心');
+  await click('查看表情');
+  await page.getByAltText('一颗小像素').waitFor();
+  await noScroll();await snap('stickers-phone');
+
+  assert.equal(sent.length,2);
+  assert.deepEqual(errors,[]);
+  console.log('PASS global pause and silent digest, opening prompt and non-sending manual draft, morning preview, send, grant and revoke, room frequency, guide, tier, recurring send, edit, cancel, visual job submission and cancellation, desktop + narrow');
+} finally {await browser?.close();await api.close();await core.close();}

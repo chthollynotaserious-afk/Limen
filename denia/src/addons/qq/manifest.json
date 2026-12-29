@@ -1,0 +1,7 @@
+{
+  "id":"qq","version":"1.0.0","name":"QQ 联系人、申请和历史同步",
+  "enabledByDefault":false,
+  "capabilities":["commands:owner","help:section","status:hook"],
+  "configSchema":{"type":"object","unknownKeyPolicy":"reject","properties":{}},
+  "timeouts":{"command":15000}
+}

@@ -1,0 +1,202 @@
+{
+  "homeId": "fixture_studio_v1",
+  "version": 1,
+  "areaLabel": "Synthetic London Fixture",
+  "timezone": "Europe/London",
+  "areaSqm": 45,
+  "layoutType": "studio_with_separated_bath",
+  "features": {
+    "frenchWindow": true,
+    "balcony": false,
+    "semiOpenKitchen": true,
+    "dryWetSeparatedBath": true,
+    "leaveBlankStyle": true,
+    "seatingOptional": true
+  },
+  "zones": [
+    {
+      "zoneId": "window_sunlight_spot",
+      "name": "窗边阳光空地",
+      "reservedEmpty": false,
+      "furniture": [],
+      "constraints": {
+        "onlyCategories": [
+          "low_seating",
+          "window_decor"
+        ],
+        "noHighCabinets": true,
+        "notes": "落地窗边只允许地面低矮坐具与窗边软装，保留大块空地可直接躺下晒太阳"
+      },
+      "allowedActivities": [
+        "lie_down",
+        "sunbathe",
+        "daydream",
+        "look_outside",
+        "rest",
+        "browse_phone"
+      ],
+      "connectedTo": [
+        "floor_living",
+        "bed_area",
+        "study_corner"
+      ]
+    },
+    {
+      "zoneId": "floor_living",
+      "name": "地面活动区",
+      "reservedEmpty": false,
+      "furniture": [
+        "carpet"
+      ],
+      "constraints": {
+        "seatingOptional": true,
+        "leaveBlankStyle": true
+      },
+      "allowedActivities": [
+        "lie_down",
+        "rest",
+        "daydream",
+        "browse_phone",
+        "organize",
+        "clean",
+        "eat",
+        "drink"
+      ],
+      "connectedTo": [
+        "window_sunlight_spot",
+        "bed_area",
+        "study_corner",
+        "kitchen_utility",
+        "bathroom"
+      ]
+    },
+    {
+      "zoneId": "study_corner",
+      "name": "学习与电脑桌角",
+      "reservedEmpty": false,
+      "furniture": [
+        "large_desk",
+        "computer",
+        "low_bookshelf_reachable",
+        "floor_lamp"
+      ],
+      "constraints": {
+        "noHighCabinets": true,
+        "booksWithinReach": true
+      },
+      "allowedActivities": [
+        "work_at_computer",
+        "gaming",
+        "browse_phone",
+        "organize",
+        "drink",
+        "rest"
+      ],
+      "connectedTo": [
+        "floor_living",
+        "window_sunlight_spot",
+        "bed_area"
+      ]
+    },
+    {
+      "zoneId": "bed_area",
+      "name": "睡眠区",
+      "reservedEmpty": false,
+      "furniture": [
+        "bed_2x2",
+        "dark_solid_bedding",
+        "thick_warm_quilt",
+        "waist_pillow_display",
+        "waist_pillow_hug"
+      ],
+      "constraints": {
+        "beddingColor": "dark_solid",
+        "quiltType": "thick_warm",
+        "pillowsCount": 2
+      },
+      "allowedActivities": [
+        "sleep",
+        "wake_up",
+        "lie_down",
+        "browse_phone",
+        "rest",
+        "daydream"
+      ],
+      "connectedTo": [
+        "floor_living",
+        "window_sunlight_spot",
+        "study_corner",
+        "bathroom"
+      ]
+    },
+    {
+      "zoneId": "kitchen_utility",
+      "name": "半开放厨房与家务区",
+      "reservedEmpty": false,
+      "furniture": [
+        "semi_open_counter",
+        "fridge",
+        "dishwasher",
+        "washing_machine",
+        "wardrobe"
+      ],
+      "constraints": {
+        "semiOpenKitchen": true
+      },
+      "allowedActivities": [
+        "cook",
+        "eat",
+        "drink",
+        "clean",
+        "organize"
+      ],
+      "connectedTo": [
+        "floor_living"
+      ]
+    },
+    {
+      "zoneId": "bathroom",
+      "name": "干湿分离独立卫浴",
+      "reservedEmpty": false,
+      "furniture": [
+        "dry_wet_separated_shower",
+        "sink"
+      ],
+      "constraints": {
+        "dryWetSeparatedBath": true
+      },
+      "allowedActivities": [
+        "freshen_up",
+        "clean"
+      ],
+      "connectedTo": [
+        "floor_living",
+        "bed_area"
+      ]
+    }
+  ],
+  "wardrobePresets": [
+    "daily_outfit",
+    "soft_homewear"
+  ],
+  "initialInventory": [
+    {
+      "itemId": "basic_ingredients",
+      "name": "基础食材",
+      "category": "food",
+      "quantity": 12
+    },
+    {
+      "itemId": "drinking_water_tea",
+      "name": "温水与茶包",
+      "category": "drink",
+      "quantity": 24
+    },
+    {
+      "itemId": "light_snacks",
+      "name": "小零食",
+      "category": "food",
+      "quantity": 8
+    }
+  ]
+}

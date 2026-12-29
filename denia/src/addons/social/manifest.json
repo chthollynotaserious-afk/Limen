@@ -1,0 +1,19 @@
+{
+  "id": "social", "name": "群聊理解与关系记录", "version": "1.0.0", "enabledByDefault": false,
+  "capabilities": ["session:rooms","session:owner","state:own","commands:owner","status:hook","help:section"],
+  "ports":["guestDraft"],
+  "configSchema":{"type":"object","unknownKeyPolicy":"reject","required":["targets"],"properties":{
+    "targets":{"type":"array","maxItems":100,"items":{"type":"string","pattern":"^(?:group|private):[a-zA-Z0-9_-]{1,64}$"}},
+    "nicknames":{"type":"array","maxItems":8,"items":{"type":"string","minLength":1,"maxLength":30},"default":["Denia"]},
+    "window":{"type":"integer","min":4,"max":60,"default":20},
+    "historyLimit":{"type":"integer","min":20,"max":300,"default":100},
+    "mode":{"type":"string","enum":["mention","normal","adaptive","silent"],"default":"adaptive"},
+    "maxWakePerMinute":{"type":"integer","min":0,"max":60,"default":0},
+    "maxWakePerHour":{"type":"integer","min":0,"max":3600,"default":0},
+    "dailyLimit":{"type":"integer","min":0,"max":5000,"default":0},
+    "largeThreshold":{"type":"integer","min":20,"max":5000,"default":200},
+    "activeMessageThreshold":{"type":"integer","min":5,"max":5000,"default":60},
+    "activeWindowMs":{"type":"integer","min":60000,"max":3600000,"default":600000},
+    "affinity":{"type":"boolean","default":true}
+  }}
+}

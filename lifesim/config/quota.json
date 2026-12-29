@@ -1,0 +1,40 @@
+{
+  "policy": {
+    "monthlyQuotaRatio": 0.75,
+    "dailyDistribution": "uniform_by_calendar_month_days",
+    "allowDailyRollover": false,
+    "circuitBreakerOnDailyLimit": true,
+    "noPaidFallback": true,
+    "alertThresholdRatio": 0.8
+  },
+  "rateLimits": {
+    "minSpacingMs": 5000,
+    "maxPerMinute": 2,
+    "maxPerHour": 15
+  },
+  "skus": {
+    "routes_essentials": {
+      "googleFreeMonthlyCap": 10000,
+      "monthlyCeiling": 225,
+      "dailyFallbackCap": 7,
+      "fieldMaskLock": "routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline,routes.legs.steps"
+    },
+    "places_nearby_pro": {
+      "googleFreeMonthlyCap": 5000,
+      "monthlyCeiling": 225,
+      "dailyFallbackCap": 7,
+      "fieldMaskLock": "places.id,places.displayName,places.primaryType,places.location,places.shortFormattedAddress"
+    },
+    "street_view_static": {
+      "googleFreeMonthlyCap": 10000,
+      "monthlyCeiling": 375,
+      "dailyFallbackCap": 12,
+      "requireFreeMetadataPrecheck": true
+    },
+    "geocoding": {
+      "googleFreeMonthlyCap": 10000,
+      "monthlyCeiling": 3,
+      "dailyFallbackCap": 1
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id":"affect","name":"心绪与反馈","version":"1.0.0","enabledByDefault":false,
+  "capabilities":["session:owner","model:text","state:own","commands:owner","help:section","status:hook","prompt:hook"],
+  "ports":["feelings"],
+  "configSchema":{"type":"object","unknownKeyPolicy":"reject","properties":{
+    "capture":{"type":"boolean","default":false},
+    "captureReplies":{"type":"boolean","default":false},
+    "reports":{"type":"boolean","default":false},
+    "feedback":{"type":"boolean","default":false}
+  }}
+}

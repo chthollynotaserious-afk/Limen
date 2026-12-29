@@ -1,0 +1,1342 @@
+[
+  {
+    "area": "账户与授权",
+    "status": "替代",
+    "http": [
+      "/api/authorize/read",
+      "/api/socialV2/agent/verify",
+      "/api/socialV2/check-send"
+    ],
+    "tools": [
+      "onebot_status",
+      "qq_list_groups"
+    ],
+    "tests": [
+      "transport",
+      "qq",
+      "context-scope"
+    ],
+    "entry": "OneBot 身份校验、目标白名单、MCP 读写范围",
+    "scope": "取消任意代理会话令牌，按已登录账号、当前目标及插件权限复核",
+    "id": "authorization",
+    "modules": []
+  },
+  {
+    "area": "哔哩哔哩",
+    "status": "适配",
+    "http": [
+      "/api/bili/dynamics/poll",
+      "/api/bili/memory/refresh",
+      "/api/bili/prompt-preview",
+      "/api/bili/share-now",
+      "/api/bili/status"
+    ],
+    "tools": [],
+    "tests": [
+      "bili-creator",
+      "bili-admin",
+      "reviewed"
+    ],
+    "entry": "bili 插件、/bili、受审发布、评论与点赞、同步与分享",
+    "scope": "隔离网关核对，未向真实站点发布",
+    "id": "bili",
+    "modules": [
+      "bili"
+    ]
+  },
+  {
+    "area": "通话与打断",
+    "status": "替代",
+    "http": [
+      "/api/communication/",
+      "/api/communication/decide",
+      "/api/communication/dispatch",
+      "/api/communication/interrupt",
+      "/api/communication/status"
+    ],
+    "tools": [],
+    "tests": [
+      "audio-turn",
+      "calls",
+      "synthesis",
+      "voice-rules",
+      "continuous"
+    ],
+    "entry": "/internal/chat、/internal/audio、/internal/cancel、工作台连续通话",
+    "scope": "本机分句、回复、播放及打断，口述由停顿判断。物理电话和公网线路未接入",
+    "id": "calls",
+    "modules": [
+      "voice"
+    ]
+  },
+  {
+    "area": "私有工作台",
+    "status": "替代",
+    "http": [
+      "/api/console/notify-ai",
+      "/api/console/token",
+      "/api/pending",
+      "/api/socialV2/",
+      "/api/socialV2/config",
+      "/api/status"
+    ],
+    "tools": [],
+    "tests": [
+      "admin",
+      "serve",
+      "workflow-tools",
+      "room-background",
+      "route-inventory"
+    ],
+    "entry": "adminPort、/manage、/review list",
+    "scope": "外部令牌由环境注入。用有期限的本地提案代替原宿主待办",
+    "id": "admin",
+    "modules": []
+  },
+  {
+    "area": "记忆检索",
+    "status": "本机",
+    "http": [
+      "/api/dhma/now",
+      "/api/dhma/why",
+      "/api/socialV2/memory",
+      "/api/socialV2/memory-append",
+      "/api/socialV2/memory-book",
+      "/api/socialV2/memory-card",
+      "/api/socialV2/memory-clear",
+      "/api/socialV2/memory-remove",
+      "/api/socialV2/memory-update",
+      "/api/socialV2/owner/recall",
+      "/api/socialV2/tech-memory-recall"
+    ],
+    "tools": [
+      "qq_memory_append",
+      "qq_memory_book",
+      "qq_memory_card",
+      "qq_memory_clear",
+      "qq_memory_query",
+      "qq_memory_remove",
+      "qq_owner_recall",
+      "qq_tech_memory_recall"
+    ],
+    "tests": [
+      "memory-book",
+      "evolution",
+      "personality",
+      "threads"
+    ],
+    "entry": "/now、/why、/recall、/book、/card",
+    "scope": "主人独享。历史引用独立标记，遗忘会使授权失效",
+    "id": "memory",
+    "modules": [
+      "memory-book",
+      "personality"
+    ]
+  },
+  {
+    "area": "日记与梦境",
+    "status": "本机",
+    "http": [
+      "/api/diary/status",
+      "/api/diary/trigger",
+      "/api/dream/",
+      "/api/dream/candidates",
+      "/api/dream/review",
+      "/api/dream/run",
+      "/api/dream/schedule",
+      "/api/dream/status"
+    ],
+    "tools": [
+      "dream_candidates_list",
+      "dream_review",
+      "dream_schedule_get",
+      "dream_schedule_set",
+      "list_diaries",
+      "qzone_capability_check",
+      "qzone_draft_create",
+      "qzone_draft_list",
+      "qzone_draft_preview",
+      "qzone_draft_read",
+      "read_diary",
+      "search_diaries",
+      "write_diary"
+    ],
+    "tests": [
+      "night-control",
+      "journal",
+      "dream-review"
+    ],
+    "entry": "/entry、/dream、/diary、夜间调度",
+    "scope": "仅本地手记、梦境证据与动态草稿。公开发布另行确认",
+    "id": "diary",
+    "modules": [
+      "diary-dream"
+    ]
+  },
+  {
+    "area": "模型选择",
+    "status": "替代",
+    "http": [
+      "/api/dsh/effort",
+      "/api/dsh/follow-default",
+      "/api/dsh/model",
+      "/api/providers/status"
+    ],
+    "tools": [],
+    "tests": [
+      "routing",
+      "model-shares",
+      "model"
+    ],
+    "entry": "/model、/models、/weight、routing、managedModel",
+    "scope": "按场景固定、临时优先或恢复默认。群和访客私聊可在允许的模型之间设置比例。仅对显式支持的模型传递推理档位",
+    "id": "models",
+    "modules": []
+  },
+  {
+    "area": "情绪与反馈",
+    "status": "本机",
+    "http": [
+      "/api/emotion-shadow/usage",
+      "/api/socialV2/emotion-report",
+      "/api/socialV2/emotion-rollback",
+      "/api/socialV2/feedback",
+      "/api/socialV2/feedback-clear"
+    ],
+    "tools": [
+      "qq_report_emotion",
+      "qq_report_feedback"
+    ],
+    "tests": [
+      "purpose",
+      "evolution"
+    ],
+    "entry": "/mood、/feedback、/emotion-rollback",
+    "scope": "区分个人报告、后台判断和明确批准的反馈",
+    "id": "emotion",
+    "modules": [
+      "affect"
+    ]
+  },
+  {
+    "area": "定时问候",
+    "status": "适配",
+    "http": [
+      "/api/greeting/test"
+    ],
+    "tools": [],
+    "tests": [
+      "morning",
+      "automatic",
+      "outbox",
+      "tasks"
+    ],
+    "entry": "/room morning、/api/greeting/test",
+    "scope": "按本地时区生成，一次性试发、好友复核、授权排期和去重，使用模拟账号验收",
+    "id": "greetings",
+    "modules": [
+      "room-outreach"
+    ]
+  },
+  {
+    "area": "消息与头像",
+    "status": "适配",
+    "http": [
+      "/api/images/",
+      "/api/images/message",
+      "/api/socialV2/forward-message",
+      "/api/socialV2/message-detail",
+      "/api/socialV2/self-image"
+    ],
+    "tools": [
+      "qq_get_forward_msg",
+      "qq_get_message_detail",
+      "qq_get_message_images",
+      "qq_get_self_image"
+    ],
+    "tests": [
+      "qq",
+      "context-scope"
+    ],
+    "entry": "qq 账号操作、qq_get_self_image、/v1/app/avatar",
+    "scope": "只读固定账号和允许的消息。本机头像和账号头像分别取用",
+    "id": "messages",
+    "modules": [
+      "qq"
+    ]
+  },
+  {
+    "area": "通知与故障处置",
+    "status": "替代",
+    "http": [
+      "/api/memory-card/notify",
+      "/api/notice/timeout",
+      "/api/notify/owner",
+      "/api/socialV2/limit-mute"
+    ],
+    "tools": [],
+    "tests": [
+      "notices",
+      "usage",
+      "admin"
+    ],
+    "entry": "工作台告警与冷却",
+    "scope": "限额、超时和容量提醒支持去重及静音。主人通知只写入本地收件箱",
+    "id": "notices",
+    "modules": []
+  },
+  {
+    "area": "跨平台材料",
+    "status": "本机",
+    "http": [
+      "/api/memory/cross-events"
+    ],
+    "tools": [],
+    "tests": [
+      "reading",
+      "cross-events",
+      "bili-creator",
+      "research-tools"
+    ],
+    "entry": "跨平台记录、denia_cross_events",
+    "scope": "仅记录最近 200 条阅读标题和已受理的账号动作。停用后隐藏，遗忘后清除事件表",
+    "id": "sources",
+    "modules": []
+  },
+  {
+    "area": "角色与提示词",
+    "status": "本机",
+    "http": [
+      "/api/mode",
+      "/api/preset/sim-prompt",
+      "/api/preset/sim-prompt/backups",
+      "/api/preset/sim-prompt/restore",
+      "/api/presets",
+      "/api/role",
+      "/api/role-mode",
+      "/api/roles",
+      "/api/roles/content",
+      "/api/roles/create",
+      "/api/roles/delete",
+      "/api/roles/limit",
+      "/api/roles/rename",
+      "/api/roles/update"
+    ],
+    "tools": [],
+    "tests": [
+      "roles",
+      "presets"
+    ],
+    "entry": "/role、/mode、/preset",
+    "scope": "支持卡片限制、改名、备份、恢复及按模式切换",
+    "id": "roles",
+    "modules": []
+  },
+  {
+    "area": "操作记录",
+    "status": "本机",
+    "http": [
+      "/api/owner-audit",
+      "/api/socialV2/tool-log",
+      "/api/socialV2/tool-log/clear"
+    ],
+    "tools": [],
+    "tests": [
+      "usage",
+      "workflow-tools"
+    ],
+    "entry": "/api/owner-audit、/api/socialV2/tool-log",
+    "scope": "仅记录必要元数据。清空工具日志不会重置用量",
+    "id": "audit",
+    "modules": []
+  },
+  {
+    "area": "话题与反思",
+    "status": "本机",
+    "http": [
+      "/api/purpose/preview",
+      "/api/purpose/run",
+      "/api/purpose/status"
+    ],
+    "tools": [],
+    "tests": [
+      "purpose"
+    ],
+    "entry": "/purpose、/persona reflect",
+    "scope": "仅根据已确认资料生成候选，投递另需授权",
+    "id": "reflection",
+    "modules": [
+      "purpose",
+      "personality"
+    ]
+  },
+  {
+    "area": "独立服务与会话归档",
+    "status": "本机",
+    "http": [
+      "/api/restart",
+      "/api/workspace/reset"
+    ],
+    "tools": [],
+    "tests": [
+      "instance",
+      "serve",
+      "maintenance"
+    ],
+    "entry": "工作台设置、/api/restart、/api/workspace/reset",
+    "scope": "可选 adminMaintenance。限当前服务，本机两步确认重开或归档后重开，保留记忆、授权计划与去重标记",
+    "id": "maintenance",
+    "modules": []
+  },
+  {
+    "area": "安全设置",
+    "status": "本机",
+    "http": [
+      "/api/security",
+      "/api/whitelist"
+    ],
+    "tools": [],
+    "tests": [
+      "access",
+      "admin",
+      "transport"
+    ],
+    "entry": "本机账户边界和存储权限",
+    "scope": "访问列表需独立授权。拒绝即时生效，允许列表扩权重启生效。仅修正指定目录和文件",
+    "id": "access",
+    "modules": []
+  },
+  {
+    "area": "发送与回执",
+    "status": "适配",
+    "http": [
+      "/api/send/",
+      "/api/send/group",
+      "/api/send/private",
+      "/api/send/reply",
+      "/api/send/voice",
+      "/api/socialV2/forward-media",
+      "/api/socialV2/owner/send",
+      "/api/socialV2/owner/send-sticker",
+      "/api/socialV2/owner/verify-sent",
+      "/api/socialV2/record-sent",
+      "/api/socialV2/send-audio-file",
+      "/api/socialV2/send-burst",
+      "/api/socialV2/send-file",
+      "/api/socialV2/send-image",
+      "/api/socialV2/send-message",
+      "/api/socialV2/send-poke",
+      "/api/socialV2/send-sticker",
+      "/api/socialV2/send-voice",
+      "/api/test-send"
+    ],
+    "tools": [
+      "qq_owner_send_message",
+      "qq_owner_send_sticker",
+      "qq_owner_send_voice",
+      "qq_owner_verify_sent",
+      "qq_reply",
+      "qq_send_audio_file",
+      "qq_send_burst",
+      "qq_send_file",
+      "qq_send_group_message",
+      "qq_send_image",
+      "qq_send_message",
+      "qq_send_poke",
+      "qq_send_private_message",
+      "qq_send_sticker",
+      "qq_send_voice"
+    ],
+    "tests": [
+      "outbox",
+      "delivery-proof",
+      "qq"
+    ],
+    "entry": "/outbox、qq_owner_verify_sent",
+    "scope": "模拟通道，覆盖分条、引用、戳一戳、媒体及不明回执。受理不保证已读",
+    "id": "delivery",
+    "modules": [
+      "outbox"
+    ]
+  },
+  {
+    "area": "会话管理",
+    "status": "本机",
+    "http": [
+      "/api/session/reset",
+      "/api/sessions",
+      "/api/socialV2/owner/history",
+      "/api/socialV2/owner/sessions",
+      "/api/socialV2/reset"
+    ],
+    "tools": [
+      "qq_owner_sessions"
+    ],
+    "tests": [
+      "threads",
+      "runtime"
+    ],
+    "entry": "/session、/forget",
+    "scope": "会话归档与遗忘分开，已确认的历史可以跨会话检索",
+    "id": "sessions",
+    "modules": []
+  },
+  {
+    "area": "黑话词库",
+    "status": "本机",
+    "http": [
+      "/api/slang",
+      "/api/slang/batch-",
+      "/api/slang/batch-confirm",
+      "/api/slang/batch-delete",
+      "/api/slang/batch-reject",
+      "/api/slang/clear",
+      "/api/slang/config",
+      "/api/slang/extract",
+      "/api/slang/research",
+      "/api/socialV2/slang/query",
+      "/api/socialV2/slang/submit"
+    ],
+    "tools": [
+      "qq_slang_query",
+      "qq_slang_submit"
+    ],
+    "tests": [
+      "lexicon",
+      "personality"
+    ],
+    "entry": "/slang、personality.research",
+    "scope": "词条需要批准，支持批量审核和删除",
+    "id": "slang",
+    "modules": [
+      "personality"
+    ]
+  },
+  {
+    "area": "会话与关系",
+    "status": "本机",
+    "http": [
+      "/api/social",
+      "/api/social/flush",
+      "/api/social/state",
+      "/api/socialV2/active-members",
+      "/api/socialV2/activity",
+      "/api/socialV2/close",
+      "/api/socialV2/history",
+      "/api/socialV2/history/verify",
+      "/api/socialV2/mark-read",
+      "/api/socialV2/my-recent",
+      "/api/socialV2/recent",
+      "/api/socialV2/snapshot",
+      "/api/socialV2/state",
+      "/api/socialV2/states",
+      "/api/socialV2/unread",
+      "/api/socialV2/wait"
+    ],
+    "tools": [
+      "qq_close_conversation",
+      "qq_get_active_members",
+      "qq_get_context_snapshot",
+      "qq_get_group_history",
+      "qq_get_my_recent_messages",
+      "qq_get_recent_messages",
+      "qq_get_unread_messages",
+      "qq_history_search",
+      "qq_history_verify",
+      "qq_mark_read",
+      "qq_owner_history_search",
+      "qq_social_state",
+      "qq_status",
+      "qq_wait_for_messages"
+    ],
+    "tests": [
+      "social",
+      "room-wake",
+      "social-activity",
+      "alternate",
+      "workflow-tools"
+    ],
+    "entry": "/social、/alt、消息与投递",
+    "scope": "按会话保存，来信实时落盘，主人资料不放入群聊",
+    "id": "relations",
+    "modules": [
+      "social"
+    ]
+  },
+  {
+    "area": "情绪采集",
+    "status": "替代",
+    "http": [
+      "/api/socialV2/capture/inbound",
+      "/api/socialV2/capture/prompt"
+    ],
+    "tools": [],
+    "tests": [
+      "mood-capture",
+      "evolution"
+    ],
+    "entry": "模拟对话与提示词哈希",
+    "scope": "独立的内存实验，复用心绪算法。模型回复另行授权，不经过账号和真实主人记录",
+    "id": "capture",
+    "modules": [
+      "affect"
+    ]
+  },
+  {
+    "area": "工作代理",
+    "status": "适配",
+    "http": [
+      "/api/socialV2/claude-wake/",
+      "/api/socialV2/claude-wake/nudge",
+      "/api/socialV2/claude-wake/request",
+      "/api/socialV2/claude-wake/resume",
+      "/api/socialV2/claude-wake/run",
+      "/api/socialV2/claude-wake/status",
+      "/api/socialV2/claude-wake/stop"
+    ],
+    "tools": [
+      "claude_nudge",
+      "claude_request",
+      "claude_status"
+    ],
+    "tests": [
+      "worker",
+      "agent"
+    ],
+    "entry": "/worker、/agent、denia_worker_*",
+    "scope": "内置本机执行器，外部代理仅接受已批准的任务文件。外部模型账号未连接",
+    "id": "workers",
+    "modules": [
+      "worker",
+      "agent"
+    ]
+  },
+  {
+    "area": "表情",
+    "status": "适配",
+    "http": [
+      "/api/socialV2/collect-sticker",
+      "/api/socialV2/sticker-image",
+      "/api/socialV2/sticker-list",
+      "/api/socialV2/sticker-note",
+      "/api/socialV2/sticker-remark",
+      "/api/socialV2/stickers/manage",
+      "/api/stickers",
+      "/api/stickers/",
+      "/api/stickers/note",
+      "/api/stickers/remark",
+      "/api/stickers/sync"
+    ],
+    "tools": [
+      "qq_collect_sticker",
+      "qq_get_sticker_image",
+      "qq_list_stickers",
+      "qq_set_sticker_remark",
+      "qq_sticker_manage",
+      "qq_sticker_note"
+    ],
+    "tests": [
+      "stickers",
+      "sticker-account",
+      "sticker-library"
+    ],
+    "entry": "/sticker、工作台表情收藏",
+    "scope": "本机收藏可独立使用，QQ 同步、缓存与账号备注逐项授权",
+    "id": "stickers",
+    "modules": [
+      "stickers"
+    ]
+  },
+  {
+    "area": "更新记录",
+    "status": "本机",
+    "http": [
+      "/api/socialV2/dua/status"
+    ],
+    "tools": [
+      "qq_get_update_awareness"
+    ],
+    "tests": [
+      "release",
+      "context-scope"
+    ],
+    "entry": "/updates、qq_get_update_awareness、本机版本记录",
+    "scope": "仅列出当前启用的模块和本机构建变化，不查询线上发布状态",
+    "id": "updates",
+    "modules": []
+  },
+  {
+    "area": "工作区与取件",
+    "status": "本机",
+    "http": [
+      "/api/socialV2/file-pickup/issue",
+      "/api/socialV2/files",
+      "/api/socialV2/outbox-doc",
+      "/api/socialV2/workspace"
+    ],
+    "tools": [
+      "fs_append",
+      "fs_archive_extract",
+      "fs_archive_list",
+      "fs_archive_read",
+      "fs_csv_read",
+      "fs_grep",
+      "fs_list",
+      "fs_move",
+      "fs_read",
+      "fs_read_retention",
+      "fs_remove",
+      "fs_stat",
+      "fs_write",
+      "qq_issue_file_pickup",
+      "qq_publish_outbox_doc",
+      "qq_read_file",
+      "qq_read_retention",
+      "workspace_capabilities",
+      "workspace_create",
+      "workspace_read"
+    ],
+    "tests": [
+      "workspace",
+      "workspace-revisions",
+      "retention"
+    ],
+    "entry": "/files、工作台文件、fs_*",
+    "scope": "只在授权目录内读写，按版本恢复，压缩包单项提取。取件码绑定收件方",
+    "id": "workspace",
+    "modules": [
+      "workspace"
+    ]
+  },
+  {
+    "area": "群策略",
+    "status": "本机",
+    "http": [
+      "/api/socialV2/group-frequency",
+      "/api/socialV2/group-policy",
+      "/api/socialV2/owner/group-speech",
+      "/api/socialV2/owner/group-view"
+    ],
+    "tools": [
+      "qq_owner_group_view",
+      "qq_owner_set_group_speech_policy"
+    ],
+    "tests": [
+      "social",
+      "room-wake"
+    ],
+    "entry": "/social tier、quota、guide、rate、mode",
+    "scope": "群分层、采样、真实提及和伦敦日期计数",
+    "id": "policy",
+    "modules": [
+      "social"
+    ]
+  },
+  {
+    "area": "群成员与补历史",
+    "status": "适配",
+    "http": [
+      "/api/socialV2/group-members",
+      "/api/socialV2/history-catchup"
+    ],
+    "tools": [
+      "qq_get_group_members"
+    ],
+    "tests": [
+      "qq",
+      "transport"
+    ],
+    "entry": "/qq members、/qq sync",
+    "scope": "模拟网关，按账号、时间、会话、成员与消息去重",
+    "id": "archives",
+    "modules": [
+      "qq"
+    ]
+  },
+  {
+    "area": "模拟世界",
+    "status": "本机",
+    "http": [
+      "/api/socialV2/home"
+    ],
+    "tools": [
+      "qq_home"
+    ],
+    "tests": [
+      "life-actions",
+      "home-tools",
+      "life-facts",
+      "life-recall"
+    ],
+    "entry": "/world、/travel、/home",
+    "scope": "模拟住所、衣橱、货币与出行。已完成的行程可授权主人对话引用，地点不供群聊使用",
+    "id": "world",
+    "modules": [
+      "world"
+    ]
+  },
+  {
+    "area": "会话提示词",
+    "status": "本机",
+    "http": [
+      "/api/socialV2/initial-prompt",
+      "/api/socialV2/prompt"
+    ],
+    "tools": [
+      "qq_get_prompt"
+    ],
+    "tests": [
+      "context-scope",
+      "room-background"
+    ],
+    "entry": "/social initial、qq_get_prompt",
+    "scope": "主人的完整角色需记忆权限，群聊只返回公开资料",
+    "id": "prompts",
+    "modules": []
+  },
+  {
+    "area": "自主社交",
+    "status": "本机",
+    "http": [
+      "/api/socialV2/owner/autonomous"
+    ],
+    "tools": [
+      "qq_owner_autonomous"
+    ],
+    "tests": [
+      "automatic",
+      "workflow-tools"
+    ],
+    "entry": "/room auto、/room draft、/room send",
+    "scope": "当前启动期内授权，不能扩大静态白名单。暂停或撤销后旧草稿生成结果作废",
+    "id": "outreach",
+    "modules": [
+      "room-outreach"
+    ]
+  },
+  {
+    "area": "任务与重复投递",
+    "status": "本机",
+    "http": [
+      "/api/socialV2/owner/schedule",
+      "/api/socialV2/owner/task/cancel",
+      "/api/socialV2/owner/task/update",
+      "/api/socialV2/owner/tasks"
+    ],
+    "tools": [
+      "qq_owner_schedule_message",
+      "qq_owner_task_cancel",
+      "qq_owner_task_status",
+      "qq_owner_task_update"
+    ],
+    "tests": [
+      "tasks",
+      "outbox",
+      "workflow-tools"
+    ],
+    "entry": "/task、/remind、/outbox",
+    "scope": "绝对与相对时间、每日和每周排期。修改需要单独预览确认",
+    "id": "tasks",
+    "modules": [
+      "tasks",
+      "outbox"
+    ]
+  },
+  {
+    "area": "版本",
+    "status": "本机",
+    "http": [
+      "/api/socialV2/owner/version"
+    ],
+    "tools": [
+      "qq_owner_version"
+    ],
+    "tests": [
+      "standalone",
+      "capability-parity"
+    ],
+    "entry": "/api/socialV2/owner/version",
+    "scope": "提供独立版版本号",
+    "id": "version",
+    "modules": []
+  },
+  {
+    "area": "空间动态",
+    "status": "适配",
+    "http": [
+      "/api/socialV2/qzone-interact",
+      "/api/socialV2/qzone-request"
+    ],
+    "tools": [
+      "qq_qzone_comment",
+      "qq_qzone_like",
+      "qq_qzone_list",
+      "qq_qzone_request_publish"
+    ],
+    "tests": [
+      "reviewed"
+    ],
+    "entry": "/qzone",
+    "scope": "模拟网关，评论和点赞复查好友关系与动态，发图需明确授权",
+    "id": "qzone",
+    "modules": [
+      "qzone"
+    ]
+  },
+  {
+    "area": "推文",
+    "status": "适配",
+    "http": [
+      "/api/socialV2/send-twitter-media"
+    ],
+    "tools": [
+      "twitter_follow",
+      "twitter_get_latest_feed",
+      "twitter_get_tweet",
+      "twitter_get_user_tweets",
+      "twitter_list_following",
+      "twitter_search",
+      "twitter_send_media",
+      "twitter_status",
+      "twitter_unfollow"
+    ],
+    "tests": [
+      "reading",
+      "research-tools"
+    ],
+    "entry": "/twitter、twitter_*",
+    "scope": "支持本地列表与受审账号操作，测试使用隔离数据",
+    "id": "twitter",
+    "modules": [
+      "twitter"
+    ]
+  },
+  {
+    "area": "唤醒与限额",
+    "status": "本机",
+    "http": [
+      "/api/socialV2/wake",
+      "/api/socialV2/wake-config",
+      "/api/socialV2/wake-limits"
+    ],
+    "tools": [
+      "qq_set_wake_config"
+    ],
+    "tests": [
+      "room-wake",
+      "room-background"
+    ],
+    "entry": "/social nudge、/social wake、qq_set_wake_config",
+    "scope": "手动唤醒只提供草稿，独立滑动窗口按尝试计数，临时设置到期自动恢复",
+    "id": "wake-rules",
+    "modules": [
+      "social"
+    ]
+  },
+  {
+    "area": "模型用量",
+    "status": "本机",
+    "http": [
+      "/api/tokens/",
+      "/api/tokens/daily",
+      "/api/tokens/recent",
+      "/api/tokens/reset",
+      "/api/tokens/series",
+      "/api/tokens/summary",
+      "/api/tokens/turns"
+    ],
+    "tools": [],
+    "tests": [
+      "usage",
+      "routing"
+    ],
+    "entry": "/api/tokens/summary、工作台模型",
+    "scope": "预算与展示统计独立，重置展示不会释放已用预算",
+    "id": "meter",
+    "modules": []
+  },
+  {
+    "area": "图像工作端",
+    "status": "替代",
+    "http": [
+      "/api/visual-bridge/",
+      "/api/visual-bridge/enable",
+      "/api/visual-bridge/heartbeat",
+      "/api/visual-bridge/job",
+      "/api/visual-bridge/release",
+      "/api/visual-bridge/status"
+    ],
+    "tools": [
+      "qq_take_selfie"
+    ],
+    "tests": [
+      "visual-worker",
+      "pictures",
+      "create-mode",
+      "photo-audit"
+    ],
+    "entry": "/v1/visual、/selfie、/create",
+    "scope": "独立本机工作端只接收确认过的场景，未连接真实出图账户",
+    "id": "visual",
+    "modules": [
+      "selfie"
+    ]
+  },
+  {
+    "area": "声音与语音包",
+    "status": "替代",
+    "http": [
+      "/api/socialV2/tts-control",
+      "/api/socialV2/voices",
+      "/api/voice/list",
+      "/api/voice/packs",
+      "/api/voice/packs/",
+      "/api/voice/packs/activate",
+      "/api/voice/packs/cancel",
+      "/api/voice/packs/clean",
+      "/api/voice/packs/cloud-config",
+      "/api/voice/packs/cloud-stats",
+      "/api/voice/packs/enable",
+      "/api/voice/packs/import",
+      "/api/voice/packs/import-cancel",
+      "/api/voice/packs/import-delete-backup",
+      "/api/voice/packs/import-delete-source",
+      "/api/voice/packs/import-inspect",
+      "/api/voice/packs/install",
+      "/api/voice/packs/remove",
+      "/api/voice/packs/sample",
+      "/api/voice/packs/start",
+      "/api/voice/packs/stop",
+      "/api/voice/packs/test",
+      "/api/voice/rules",
+      "/api/voice/send",
+      "/api/voice/tts-check"
+    ],
+    "tools": [
+      "qq_list_voices",
+      "qq_tts_control"
+    ],
+    "tests": [
+      "packs",
+      "voice-import",
+      "voice-controller",
+      "synthesis",
+      "voice-rules"
+    ],
+    "entry": "/tts、工作台声音管理、stage-voice",
+    "scope": "使用本地音色与离线包。旧云服务计费及令牌改为显式提供方配置和本地用量",
+    "id": "voice",
+    "modules": [
+      "voice"
+    ]
+  },
+  {
+    "area": "邮箱",
+    "status": "适配",
+    "http": [],
+    "tools": [
+      "gmail_archive",
+      "gmail_draft",
+      "gmail_list",
+      "gmail_mark",
+      "gmail_pending",
+      "gmail_read",
+      "gmail_status"
+    ],
+    "tests": [
+      "mailbox"
+    ],
+    "entry": "/mail、gmail_*",
+    "scope": "模拟邮箱。草稿收件人和正文审核后才可发送",
+    "id": "mail",
+    "modules": [
+      "gmail"
+    ]
+  },
+  {
+    "area": "桌面与文档",
+    "status": "适配",
+    "http": [],
+    "tools": [
+      "pc_append_text",
+      "pc_close_app",
+      "pc_key",
+      "pc_list_dir",
+      "pc_make_dir",
+      "pc_mouse",
+      "pc_move",
+      "pc_open_app",
+      "pc_open_doc",
+      "pc_open_url",
+      "pc_read_text",
+      "pc_screenshot",
+      "pc_task_begin",
+      "pc_task_finish",
+      "pc_task_note",
+      "pc_task_status",
+      "pc_ui_click",
+      "pc_ui_snapshot",
+      "pc_ui_type",
+      "pc_watch_app",
+      "pc_watch_status",
+      "pc_word_insert",
+      "pc_word_open",
+      "pc_word_read",
+      "pc_word_replace",
+      "pc_word_save",
+      "pc_word_style",
+      "pc_write_text"
+    ],
+    "tests": [
+      "desktop",
+      "desktop-watch",
+      "power-request"
+    ],
+    "entry": "/pc、companions/desktop",
+    "scope": "本地文件和 DOCX 直接处理。受控浏览器已验证。Windows 桌宠和需本人在场的电源请求仅用模拟设备验证",
+    "id": "desktop",
+    "modules": [
+      "desktop"
+    ]
+  },
+  {
+    "area": "特定游戏任务",
+    "status": "适配",
+    "http": [],
+    "tools": [
+      "pc_arknights_daily"
+    ],
+    "tests": [
+      "desktop",
+      "desktop-watch"
+    ],
+    "entry": "/pc arknights_daily arknights",
+    "scope": "可选 Windows 启动器与 MAA。进程、按钮、心跳及重启去重已用合成窗口验证，未连接游戏或 Windows 实机",
+    "id": "game",
+    "modules": [
+      "desktop"
+    ]
+  },
+  {
+    "area": "视频",
+    "status": "本机",
+    "http": [],
+    "tools": [
+      "vw_asr",
+      "vw_audio_probe",
+      "vw_gif",
+      "vw_grid",
+      "vw_manual",
+      "vw_plan",
+      "vw_probe",
+      "vw_read",
+      "vw_seq",
+      "vw_sheet"
+    ],
+    "tests": [
+      "video-tools"
+    ],
+    "entry": "vw_*、工作台文件",
+    "scope": "依赖本地 FFmpeg 与 FFprobe。音频探测区分静音与有声，识别语音另需 ASR",
+    "id": "video",
+    "modules": [
+      "perception",
+      "workspace"
+    ]
+  },
+  {
+    "area": "网页",
+    "status": "适配",
+    "http": [],
+    "tools": [
+      "web_fetch",
+      "web_search"
+    ],
+    "tests": [
+      "reading",
+      "research-tools"
+    ],
+    "entry": "/web、web_search、web_fetch",
+    "scope": "需显式授权访问范围，测试使用隔离检索源",
+    "id": "web",
+    "modules": [
+      "web-explore"
+    ]
+  },
+  {
+    "area": "语言打磨",
+    "status": "本机",
+    "tests": [
+      "nlr"
+    ],
+    "entry": "nlr 文本筛选和排序",
+    "scope": "可独立关闭。推理排序另需配置，不会采用未经校验的候选",
+    "http": [],
+    "tools": [],
+    "id": "polish",
+    "modules": [
+      "nlr"
+    ]
+  },
+  {
+    "area": "手动接管",
+    "status": "本机",
+    "tests": [
+      "plugin-ports",
+      "standalone"
+    ],
+    "entry": "human-handoff",
+    "scope": "接管开启时保存本地会话锁，未解除时拒绝移除组件",
+    "http": [],
+    "tools": [],
+    "id": "handoff",
+    "modules": [
+      "human-handoff"
+    ]
+  },
+  {
+    "area": "工作创作",
+    "status": "本机",
+    "tests": [
+      "integrated",
+      "plugin-ports"
+    ],
+    "entry": "local-work",
+    "scope": "个人作品只写本地，需选择本地模型",
+    "http": [],
+    "tools": [],
+    "id": "creation",
+    "modules": [
+      "local-work"
+    ]
+  },
+  {
+    "area": "训练和切换",
+    "status": "适配",
+    "tests": [
+      "plugin-ports",
+      "routing"
+    ],
+    "entry": "train-pipeline、/train",
+    "scope": "本地数据导出和切换。训练执行端另行配置",
+    "http": [],
+    "tools": [],
+    "id": "training",
+    "modules": [
+      "train-pipeline"
+    ]
+  },
+  {
+    "area": "叫醒音频",
+    "status": "本机",
+    "tests": [
+      "wake-synthesis",
+      "wake-local",
+      "wake-v1"
+    ],
+    "entry": "wake-call、/wake、/v1/wake/next、/v1/wake/clip、/v1/wake/ack",
+    "scope": "授权后生成叫醒音频。应用端须主动获取并确认",
+    "http": [],
+    "tools": [],
+    "id": "alarm",
+    "modules": [
+      "wake-call"
+    ]
+  },
+  {
+    "area": "用量与账单",
+    "status": "适配",
+    "tests": [
+      "billing-provider"
+    ],
+    "entry": "billing-watch、/balance、/充值、/千问登录",
+    "scope": "模拟账户核对余额、确认金额和订单码请求。真实提供方需独立授权，未登录、下单或付款",
+    "http": [],
+    "tools": [],
+    "id": "billing",
+    "modules": [
+      "billing-watch"
+    ]
+  },
+  {
+    "area": "附件感知",
+    "status": "本机",
+    "tests": [
+      "perception",
+      "speech-onnx"
+    ],
+    "entry": "perception",
+    "scope": "按需安装识别程序和模型。文件解析和音视频均有大小限制",
+    "http": [],
+    "tools": [],
+    "id": "perception",
+    "modules": [
+      "perception"
+    ]
+  },
+  {
+    "area": "迁移档案",
+    "status": "本机",
+    "tests": [
+      "migration",
+      "rehearse"
+    ],
+    "entry": "continuity",
+    "scope": "仅加载已导入并绑定到当前身份的副本",
+    "http": [],
+    "tools": [],
+    "id": "continuity",
+    "modules": []
+  },
+  {
+    "area": "本机应用",
+    "status": "本机",
+    "tests": [
+      "phone",
+      "phone-shortcuts",
+      "calls",
+      "workbench"
+    ],
+    "entry": "/v1/app",
+    "scope": "本机接口需独立凭证和对应客户端",
+    "http": [],
+    "tools": [],
+    "id": "app",
+    "modules": []
+  },
+  {
+    "area": "工具服务",
+    "status": "本机",
+    "tests": [
+      "mcp",
+      "capability-parity",
+      "tool-scenarios",
+      "approval-files",
+      "approval-owner",
+      "approval-delivery"
+    ],
+    "entry": "/mcp、mcp-stdio",
+    "scope": "工具范围由权限配置决定，写操作须审核",
+    "http": [],
+    "tools": [],
+    "id": "tools",
+    "modules": []
+  },
+  {
+    "area": "插件装配",
+    "status": "本机",
+    "tests": [
+      "plugin-host",
+      "plugin-matrix",
+      "assembly",
+      "config",
+      "docs"
+    ],
+    "entry": "npm run assemble",
+    "scope": "按模块装配，支持空插件目录和热停用",
+    "http": [],
+    "tools": [],
+    "id": "modules",
+    "modules": []
+  }
+]

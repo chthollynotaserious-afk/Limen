@@ -1,0 +1,16 @@
+{
+  "areaLabel": "Synthetic London Fixture",
+  "timezone": "Europe/London",
+  "coarseCoordinates": {
+    "latitude": 51.5201,
+    "longitude": -0.1201
+  },
+  "weather": {
+    "provider": "open-meteo",
+    "endpoint": "https://api.open-meteo.com/v1/forecast",
+    "refreshIntervalMs": 10800000,
+    "outingPrecheckMaxAgeMs": 1800000,
+    "staleMaxAgeMs": 43200000,
+    "timeoutMs": 8000
+  }
+}

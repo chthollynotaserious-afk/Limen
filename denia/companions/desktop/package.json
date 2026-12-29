@@ -1,0 +1,9 @@
+{
+  "name": "denia-desktop-browser",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.15" },
+  "scripts": { "start": "node main.mjs", "test": "node --test check.mjs" },
+  "dependencies": { "playwright-core": "1.54.2" }
+}

@@ -1,0 +1,99 @@
+{
+  "id": "room-outreach",
+  "name": "好友与群聊问候草稿",
+  "version": "1.0.0",
+  "enabledByDefault": false,
+  "capabilities": [
+    "commands:owner",
+    "help:section",
+    "state:own",
+    "status:hook",
+    "rooms:outreach",
+    "session:owner"
+  ],
+  "configSchema": {
+    "type": "object",
+    "unknownKeyPolicy": "reject",
+    "required": [
+      "targets"
+    ],
+    "properties": {
+      "targets": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^(private|group):[a-zA-Z0-9_-]{1,64}$"
+        }
+      },
+      "delivery": {
+        "type": "boolean",
+        "default": false
+      },
+      "automatic": {
+        "type": "boolean",
+        "default": false
+      },
+      "timeZone": {
+        "type": "string",
+        "maxLength": 64,
+        "default": "Asia/Shanghai"
+      },
+      "startHour": {
+        "type": "integer",
+        "min": 0,
+        "max": 23,
+        "default": 9
+      },
+      "endHour": {
+        "type": "integer",
+        "min": 1,
+        "max": 24,
+        "default": 21
+      },
+      "idleMinutes": {
+        "type": "integer",
+        "min": 5,
+        "max": 1200,
+        "default": 90
+      },
+      "dailyLimit": {
+        "type": "integer",
+        "min": 1,
+        "max": 20,
+        "default": 2
+      },
+      "morning": {
+        "type": "object",
+        "required": [
+          "target",
+          "time"
+        ],
+        "unknownKeyPolicy": "reject",
+        "properties": {
+          "target": {
+            "type": "string",
+            "pattern": "^(?:owner|private:[a-zA-Z0-9_-]{1,64})$"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^(?:0[0-9]|1[01]):[0-5][0-9]$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 24,
+            "pattern": "^[^@/\\[\\]\\\\\\r\\n:]+$"
+          },
+          "catchUpMinutes": {
+            "type": "integer",
+            "min": 0,
+            "max": 180
+          }
+        }
+      }
+    }
+  },
+  "timeouts": {
+    "command": 75000,
+    "tick": 75000
+  }
+}
