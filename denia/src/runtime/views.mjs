@@ -14,7 +14,7 @@ export function readViews({host,store,room,state,profile,evolving,chat,router,li
       '/api/socialV2/history': () => store.messages(room),
       '/api/socialV2/owner/history': () => store.messages(room),
       '/api/socialV2/recent': () => store.messages(room).slice(-6),
-      '/api/socialV2/memory': () => ({ notes: store.notes(room), cards: profile?.cards, recall: !!(profile || state.evolution) && store.recallEnabled(room) }),
+      '/api/socialV2/memory': () => ({ notes: store.notes(room), cards: profile?.cards, recall: store.limen?.recall()??(!!(profile || state.evolution) && store.recallEnabled(room)) }),
       '/api/emotion-shadow/usage':()=>state.routines?.shadowSummary()??{enabled:false},
       '/api/providers/status': () => ({ localModelConfigured: !!chat, onebotConfigured: !!config.onebot,...(router?{routing:router.status()}:{}) }),
       '/api/socialV2/owner/version': () => ({ name: 'denia-standalone', version }),

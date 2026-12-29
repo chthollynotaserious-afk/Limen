@@ -190,7 +190,8 @@ export function operator(app,channel,inTurn=false) {
       case 'visual':return pictures()?.jobs?.status()??null;
       case 'album':return pictures()?.album()??[];
       case 'image':return pictures()?.image(data.id)??null;
-      case 'memory':return {notes:store.notes(room),recall:store.recallEnabled(room),cards:app.profile?.cards??0};
+      case 'memory':return {notes:store.notes(room),recall:store.limen?.recall()??store.recallEnabled(room),cards:app.profile?.cards??0,
+        ...(store.limen?{records:store.limen.list()}:{})};
       case 'search':return typeof data.query==='string'?store.search(room,data.query):'';
       case 'help':return {commands:catalog(),sections:host.getHelpSections()};
       case 'metrics':return {hooks:host.getStatusHooks(),routes:host.listRoutes(),tools:host.listMcpTools()};
@@ -228,7 +229,11 @@ export function operator(app,channel,inTurn=false) {
     if (name==='preset' && store.roles.editPreset(room,data)) return view('preset',{mode:data.mode});
     if (name==='role' && store.roles.change(room,data.action,data.name,data.body,data.revision))
       return view('role',{name:['delete','limit','mode'].includes(data.action)?undefined:data.action==='rename'?data.body:data.name});
-    if (name==='remove-note' && store.dropNote(room,data.note)) return view('memory');
+    if (name==='remove-note') {
+      if (store.limen) store.limen.remove(data);
+      else if (!store.dropNote(room,data.note)) throw Error('UPDATE_REJECTED');
+      return view('memory');
+    }
     throw Error('UPDATE_REJECTED');
   },signal);
   function perceive(items,signal) {

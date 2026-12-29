@@ -571,8 +571,12 @@ async function memory(data) {
     if (!query.value.trim()) return;
     const result=await cmd('/recall '+query.value.trim());found.textContent=result.reply;
   };
-  const entries=state.notes.map(text=>item(text,'',small('移除',async()=>{
-    if (await confirmChange('移除这条笔记？\n'+text)) {await change('remove-note',{note:text});await show();}
+  const notes=state.records??state.notes.map(text=>({text}));
+  const entries=notes.map(({text,id,revision,role,source})=>item(text,source??'',small('移除',async()=>{
+    if (await confirmChange('移除这条笔记？\n'+text)) {
+      await change('remove-note',state.records?{role,id,revision}:{note:text});
+      await show();
+    }
   })));
   return [grid(card(title('回忆',chip(state.recall?'历史可用':'历史已停用',state.recall)),
     row(query,button('查找',search,'primary')),found,

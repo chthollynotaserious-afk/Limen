@@ -9,6 +9,7 @@ import {roleBook} from './runtime/roles.mjs';
 import {usageLedger} from './runtime/inference.mjs';
 import {channelArchive} from './runtime/archive.mjs';
 import {createThreads} from './runtime/threads.mjs';
+import {limenMemory} from './runtime/limen-memory.mjs';
 import { meaningfulTokens } from './recall/recall.mjs';
 
 import { DatabaseSync } from 'node:sqlite';
@@ -48,7 +49,17 @@ export function openStore(scope,isolatedRole) {
   const feed=sourceFeed(db),roles=roleBook(db,isolatedRole),delivery=deliveryLog(db),notices=noticeInbox(db,scope??'');
   const threads=createThreads(db);
   const archive=channelArchive(db),audit=operationJournal(db);
+  let memory;
+  if (isolatedRole) {
+    try {memory=limenMemory(db,scope,isolatedRole);}
+    catch (error) {db.close();throw error;}
+  }
+  function notes(room) {
+    if (memory) return room===scope?memory.list(32).map(row=>row.text):[];
+    return db.prepare('SELECT note FROM notes WHERE room=? ORDER BY rowid DESC LIMIT 32').all(room).map(r=>r.note);
+  }
   return {
+    limen:memory?.api,
     social:socialActivity(db,scope??''),releases:releaseJournal(db),feed,threads,roles,archive,audit,delivery,notices,choices:modelPreferences(db,scope),usage:usageLedger(db,scope),
     bindOwner(room,bind) {
       // A working graph, persona, private diary and routines are shared only by
@@ -59,7 +70,8 @@ export function openStore(scope,isolatedRole) {
     },
     seen: (room, event) => archive.has(room,event) || !!db.prepare('SELECT 1 FROM turns WHERE room=? AND event=?').get(room, event),
     record(room, event, question, answer, index = false, enqueue = false, pending = false, surface = 'text') {
-      const words = index ? terms(question) : [];
+      if (memory && room!==scope) throw Error('MEMORY_ROLE_MISMATCH');
+      const words = index && !memory ? terms(question) : [];
       db.exec('BEGIN IMMEDIATE');
       try {
         const row = db.prepare('INSERT INTO turns(room,event,question,answer) VALUES (?,?,?,?)').run(room,event,question,answer);
@@ -103,29 +115,46 @@ export function openStore(scope,isolatedRole) {
         done.run(item.seq);
       }
     },
-    older:(room,query)=>threads.older(room,terms(query)),
+    older:(room,query)=>memory?'':threads.older(room,terms(query)),
     messages(room) {
-      return threads.timeline(room).flatMap(({question,answer})=>[
+      if (memory && room!==scope) return [];
+      const after=memory?.after()??0;
+      return threads.timeline(room).filter(row=>row.seq>after).flatMap(({question,answer})=>[
         {role:'user',content:question},{role:'assistant',content:answer},
       ]);
     },
-    dropNote:(room,note)=>typeof note==='string' && !!db.prepare('DELETE FROM notes WHERE room=? AND note=?').run(room,note).changes,
-    remember: (room, note) => db.prepare('INSERT OR IGNORE INTO notes VALUES (?,?)').run(room, note),
-    notes: room => db.prepare('SELECT note FROM notes WHERE room=? ORDER BY rowid DESC LIMIT 32').all(room).map(r => r.note),
+    // Text is not an identity. The Limen editor must supply an ID and revision.
+    dropNote:(room,note)=>!memory && typeof note==='string' && !!db.prepare('DELETE FROM notes WHERE room=? AND note=?').run(room,note).changes,
+    remember(room,note) {
+      if (!memory) return db.prepare('INSERT OR IGNORE INTO notes VALUES (?,?)').run(room,note);
+      if (room!==scope) throw Error('MEMORY_ROLE_MISMATCH');
+      return memory.remember(note);
+    },
+    notes,
+    promptNotes(room) {
+      if (!memory) return {notes:notes(room)};
+      const rows=room===scope && memory.api.recall()?memory.list(32):[];
+      return {notes:rows.map(row=>row.text),noteIds:rows.map(row=>row.id)};
+    },
     search(room, query) {
-      if (!query || query.length > 256) return '';
+      if (!query || query.length > 256 || (memory && room!==scope)) return '';
+      const session=memory?threads.current(room):null;
       const matches = db.prepare(`
-        SELECT substr(question,1,256) AS q, substr(answer,1,256) AS a FROM turns
-        WHERE room=? AND question<>'' AND seq NOT IN (SELECT seq FROM unconfirmed) AND (instr(question,?) OR instr(answer,?))
-        ORDER BY seq DESC LIMIT 3
-      `).all(room,query,query);
-      const notes = db.prepare('SELECT note FROM notes WHERE room=? AND instr(note,?) ORDER BY rowid DESC LIMIT 3')
+        SELECT substr(question,1,256) AS q, substr(answer,1,256) AS a FROM turns t LEFT JOIN turn_labels l USING(seq)
+        WHERE room=? AND question<>'' AND t.seq NOT IN (SELECT seq FROM unconfirmed) AND (instr(question,?) OR instr(answer,?))
+          AND t.seq>? AND (? IS NULL OR COALESCE(l.thread,'main')=?)
+        ORDER BY t.seq DESC LIMIT 3
+      `).all(room,query,query,memory?.after()??0,session,session);
+      const notes = db.prepare(memory?
+        'SELECT text AS note FROM limen_notes WHERE room=? AND undoUntil IS NULL AND instr(text,?) ORDER BY rowid DESC LIMIT 3':
+        'SELECT note FROM notes WHERE room=? AND instr(note,?) ORDER BY rowid DESC LIMIT 3')
         .all(room,query).map(r => r.note);
       return [...notes, ...matches.map(r => r.q + ' → ' + r.a)].join('\n').slice(0,1600);
     },
     epoch: room=>db.prepare('SELECT epoch FROM memory_epoch WHERE room=?').get(room)?.epoch??0,
     recallEnabled: room => !db.prepare('SELECT 1 FROM muted_archive WHERE room=?').get(room),
     forget(room) {
+      if (memory && room!==scope) throw Error('MEMORY_ROLE_MISMATCH');
       db.exec('BEGIN IMMEDIATE');
       try {
         db.prepare('INSERT INTO memory_epoch VALUES (?,1) ON CONFLICT(room) DO UPDATE SET epoch=epoch+1').run(room);
@@ -142,6 +171,7 @@ export function openStore(scope,isolatedRole) {
         audit.clear(room);
         db.prepare('DELETE FROM turn_terms WHERE room=?').run(room);
         db.prepare('DELETE FROM notes WHERE room=?').run(room);
+        memory?.clear();
         db.prepare("UPDATE turns SET question='',answer='' WHERE room=?").run(room);
         db.exec('COMMIT');
       } catch (err) { db.exec('ROLLBACK'); throw err; }
