@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "npm run build && node ../denia/preview.mjs",
     "build": "vite build",
+    "test": "node --test --test-concurrency=1 tests/preview.test.mjs",
     "check": "svelte-check --tsconfig ./tsconfig.json"
   },
   "devDependencies": {

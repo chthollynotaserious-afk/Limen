@@ -1,0 +1,11 @@
+{
+  "id":"personality", "name":"人格、表达与成长", "version":"1.0.0", "enabledByDefault":false,
+  "capabilities":["session:owner","state:own","prompt:hook","outbound:transform","commands:owner","status:hook","help:section","model:text"],
+  "configSchema":{"type":"object","unknownKeyPolicy":"reject","properties":{
+    "style":{"type":"boolean","default":true},
+    "learn":{"type":"boolean","default":true},
+    "research":{"type":"boolean","default":false},
+    "reflection":{"type":"boolean","default":false}
+  }},
+  "timeouts":{"command":90000}
+}

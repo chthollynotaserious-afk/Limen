@@ -1,0 +1,11 @@
+{
+  "id":"purpose","name":"主动话题与意图","version":"1.0.0","enabledByDefault":false,
+  "capabilities":["session:owner","state:own","commands:owner","help:section","status:hook","model:text"],
+  "ports":["reflection"],
+  "configSchema":{"type":"object","unknownKeyPolicy":"reject","properties":{
+    "guide":{"type":"boolean","default":false},
+    "historyHours":{"type":"integer","min":1,"max":168,"default":48},
+    "limit":{"type":"integer","min":2,"max":100,"default":32}
+  }},
+  "timeouts":{"command":150000}
+}

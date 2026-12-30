@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {temporaryHome} from './fixture.mjs';
+
+test('speech assets require local staging, exact digests, fresh review and reference-free deletion',async t=>{
+  const home=temporaryHome(t);
+  const {createDenia}=await import('../src/core.mjs');
+  const {createOwnStatePort}=await import('../src/ports/state.mjs');
+  const {operation}=await import('../src/channels/operations.mjs');
+  const {meloFiles}=await import('../src/io/speech-onnx.mjs');
+  const {stageVoice}=await import('../src/plugins/voice/offline-pack.mjs');
+  const source=path.join(home,'trusted');
+  fs.mkdirSync(source);
+  for (const name of [...meloFiles,'ignored.sh']) fs.writeFileSync(path.join(source,name),name);
+  const state=createOwnStatePort({stateDir:path.join(home,'state'),pluginId:'voice',stateSubdir:'voice'});
+  await assert.rejects(stageVoice(state,'../bad',source),/PACK_INVALID_ID/);
+  fs.linkSync(path.join(source,'model.onnx'),path.join(source,'copy'));
+  await assert.rejects(stageVoice(state,'melo',source),/PACK_UNSAFE_FILES/);
+  fs.unlinkSync(path.join(source,'copy'));
+  const {sha256,files}=await stageVoice(state,'melo',source);
+  assert.equal(files,7);
+  assert.equal(fs.existsSync(state.resolvePath('import/melo/ignored.sh')),false);
+  const config={plugins:{voice:{enabled:true,packs:[
+    {id:'melo',name:'离线声音',offlineSha256:sha256,provider:{protocol:'melo'}},
+  ]}}};
+  const open=()=>createDenia(config,()=>{throw Error('no send');});
+  let app=await open();
+  t.after(()=>app.close());
+  const act=async(name,params={})=>(await operation(app,name?'POST':'GET',
+    '/api/voice/packs'+(name?'/'+name:''),{id:'melo',...params})).data;
+  assert.equal((await act('install')).code,'PACK_INSPECTION_REQUIRED');
+  const a=await act('import-inspect');
+  assert.equal(a.sha256,sha256);
+  await act('import-cancel');
+  assert.equal((await act('import',{code:a.code})).code,'PACK_EXPIRED');
+  const b=await act('import-inspect');
+  const tokens=state.resolvePath('import/melo/tokens.txt');
+  fs.appendFileSync(tokens,'changed');
+  assert.equal((await act('import',{code:b.code})).code,'PACK_HASH_MISMATCH');
+  assert.deepEqual(fs.readdirSync(state.resolvePath('offline')),[]);
+  fs.writeFileSync(tokens,'tokens.txt');
+  fs.writeFileSync(state.resolvePath('import/melo/extra'),'file');
+  assert.equal((await act('import-inspect')).code,'PACK_UNSAFE_FILES');
+  fs.unlinkSync(state.resolvePath('import/melo/extra'));
+  const {code}=await act('import-inspect');
+  assert.ok((await act('import',{code})).packs[0].installed);
+  assert.equal((await act('import-delete-source',{sha256:'bad'})).code,'PACK_CONFIRM_HASH');
+  assert.ok((await act('import-delete-source',{sha256})).ok);
+  assert.equal(fs.readFileSync(path.join(source,'tokens.txt'),'utf8'),'tokens.txt');
+  assert.equal((await act('clean',{sha256})).code,'PACK_IN_USE');
+  await act('remove');
+  await app.close();app=await open();
+  assert.equal((await act('clean',{sha256})).code,'PACK_IN_USE');
+  assert.ok((await act('restore')).packs[0].installed);
+  await act('remove');
+  assert.deepEqual((await act('import-delete-backup')).unused,[sha256]);
+  assert.equal((await act('clean',{sha256:'..'})).code,'PACK_CONFIRM_HASH');
+  assert.ok((await act('clean',{sha256})).ok);
+  assert.deepEqual(fs.readdirSync(state.resolvePath('offline')),[]);
+});

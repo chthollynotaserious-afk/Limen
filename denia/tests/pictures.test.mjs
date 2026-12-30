@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {localServer,temporaryHome} from './fixture.mjs';
+
+test('private photo generation uses an explicit approval snapshot, local scene, deduplication, bounded archive and reset',async t=>{
+  temporaryHome(t);
+  const {createDenia}=await import('../src/core.mjs');
+  const png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8qYAAAAASUVORK5CYII=';
+  const {base,calls}=await localServer(t,()=>({data:[{b64_json:png}]}));
+  const sent=[],pictures=[];
+  const cfg={life:true,pluginCommands:true,plugins:{selfie:{enabled:true,generation:{endpoint:base+'/images',useLife:true,dailyLimit:1}}}};
+  const app=await createDenia(cfg,(_,s)=>sent.push(s),undefined,{sendMedia:(k,item)=>pictures.push(item)});
+  t.after(()=>app.close());
+  const ask=async s=>{await app.receive(s);return sent.at(-1);};
+  const code=s=>s.match(/confirm ([0-9a-f]{12})/)[1];
+  const preview=await ask('/自拍 浅色外套');
+  assert.match(preview,/activity/);
+  assert.equal(calls.length,0);
+  await ask('/selfie confirm invalid');
+  assert.equal(calls.length,0);
+  await ask('/selfie confirm '+code(preview));
+  assert.match(calls[0].data.prompt,/浅色外套/);
+  assert.equal(pictures.length,1);
+  await ask('/selfie confirm '+code(preview));
+  assert.equal(calls.length,1);
+  assert.match(await ask('/selfie list'),/浅色外套/);
+  await ask('/selfie show '+code(preview));
+  assert.equal(pictures.length,2);
+  const another=await ask('/selfie 看书');
+  assert.match(await ask('/selfie confirm '+code(another)),/上限/);
+  await ask('/forget');
+  assert.match(await ask('/selfie list'),/没有图片/);
+  assert.equal(calls.length,1);
+});

@@ -1,0 +1,14 @@
+{
+  "id":"qzone","name":"QQ 空间动态和互动","version":"1.0.0","enabledByDefault":false,
+  "capabilities":["state:own","commands:owner","status:hook","help:section","inbound:hook","inbound:media","session:owner"],
+  "ports":["source"],
+  "configSchema":{"type":"object","unknownKeyPolicy":"reject","properties":{
+    "targets":{"type":"array","items":{"type":"string","pattern":"^private:[1-9][0-9]{4,15}$"},"default":[]},
+    "publish":{"type":"boolean","default":false},
+    "allowPublic":{"type":"boolean","default":false},
+    "images":{"type":"boolean","default":false},
+    "interaction":{"type":"boolean","default":false},
+    "dailyLimit":{"type":"integer","min":1,"max":50,"default":5}
+  }},
+  "timeouts":{"command":30000}
+}

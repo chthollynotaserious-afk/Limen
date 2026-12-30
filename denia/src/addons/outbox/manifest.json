@@ -1,0 +1,14 @@
+{
+  "id":"outbox","name":"外发草稿、定时投递与回执","version":"1.0.0","enabledByDefault":false,
+  "capabilities":["state:own","commands:owner","help:section","status:hook","session:owner"],"ports":["outbox"],
+  "configSchema":{"type":"object","unknownKeyPolicy":"reject","required":["targets"],"properties":{
+    "targets":{"type":"array","maxItems":100,"items":{"type":"string","pattern":"^(?:owner|(?:group|private):[a-zA-Z0-9_-]{1,64})$"}},
+    "retainText":{"type":"boolean","default":false},
+    "delivery":{"type":"boolean","default":false},
+    "scheduled":{"type":"boolean","default":false},
+    "timeZone":{"type":"string","minLength":1,"maxLength":64,"default":"Europe/London"},
+    "dailyLimit":{"type":"integer","min":1,"max":200,"default":20},
+    "kinds":{"type":"array","maxItems":14,"items":{"type":"string","enum":["text","burst","reply","poke","voice","selfie","sticker","image","record","video","file","forward","twitter"]},"default":["text"]}
+  }},
+  "timeouts":{"command":190000,"tick":60000}
+}

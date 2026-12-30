@@ -1,0 +1,36 @@
+{
+  "adminPort": 0,
+  "appPort": 0,
+  "pluginCommands": true,
+  "pluginControl": true,
+  "life": true,
+  "evolution": true,
+  "background": false,
+  "managedModel": {
+    "executable": "/absolute/path/to/llama-server",
+    "modelFile": "local.gguf",
+    "compatibility": "classic",
+    "context": 4096,
+    "maxTokens": 256,
+    "threads": 1,
+    "timeoutMs": 280000
+  },
+  "plugins": {
+    "perception": {
+      "enabled": true,
+      "speech": { "protocol": "sensevoice", "model": "asr" }
+    },
+    "voice": {
+      "enabled": true,
+      "audioCalls": true,
+      "callPort": 0,
+      "callTimeoutMs": 280000,
+      "synthesis": { "protocol": "melo", "model": "tts" }
+    },
+    "wake-call": {
+      "enabled": true,
+      "wakePort": 0,
+      "generation": { "protocol": "voice" }
+    }
+  }
+}

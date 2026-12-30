@@ -1,0 +1,55 @@
+{
+  "adminPort": 0,
+  "toolsPort": 0,
+  "adminSettings": true,
+  "adminMaintenance": true,
+  "adminPlugins": ["personality", "workspace", "desktop", "affect"],
+  "routing": {
+    "providers": [
+      {
+        "id": "desk",
+        "name": "my-local-model",
+        "endpoint": "http://127.0.0.1:8080/v1/chat/completions",
+        "timeoutMs": 180000,
+        "maxTokens": 512,
+        "dailyCalls": 100
+      }
+    ],
+    "routes": {
+      "owner": ["desk"],
+      "agent": ["desk"],
+      "web": ["desk"],
+      "tools": ["desk"]
+    }
+  },
+  "tools": {
+    "ownerData": true,
+    "conversation": true,
+    "proposals": true,
+    "scopes": ["activity", "workspace", "diary", "memory"]
+  },
+  "background": false,
+  "life": true,
+  "evolution": true,
+  "pluginCommands": true,
+  "pluginControl": true,
+  "plugins": {
+    "diary-dream": { "enabled": true, "manual": true },
+    "local-work": { "enabled": true, "useRouter": true },
+    "personality": { "enabled": true, "style": true },
+    "affect": { "enabled": true, "reports": true },
+    "purpose": { "enabled": true },
+    "world": { "enabled": true, "allowChanges": true },
+    "memory-book": { "enabled": true },
+    "workspace": { "enabled": true, "create": true, "capture": true, "revisions": true },
+    "tasks": { "enabled": true },
+    "desktop": { "enabled": true, "features": ["read", "write", "word"] },
+    "agent": {
+      "enabled": true,
+      "prefix": "请帮我",
+      "tools": ["fs_read", "qq_owner_task_status", "denia_task_add"],
+      "maxReads": 1,
+      "proposals": true
+    }
+  }
+}

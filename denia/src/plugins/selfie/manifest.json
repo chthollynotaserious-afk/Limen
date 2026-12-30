@@ -1,0 +1,167 @@
+{
+  "id": "selfie",
+  "version": "1.0.0",
+  "name": "自拍系统（DSS）",
+  "description": "私人相册、审阅场景、本机绘图与独立工作端任务",
+  "enabledByDefault": false,
+  "stateSubdir": "selfie",
+  "capabilities": [
+    "state:own",
+    "http:routes",
+    "commands:owner",
+    "help:section",
+    "mcp:tools",
+    "fs:outside-state",
+    "secrets",
+    "session:owner",
+    "status:hook"
+  ],
+  "ports": [
+    "visual"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "baseDir": {
+        "type": "string",
+        "minLength": 1
+      },
+      "outboundBaseDir": {
+        "type": "string",
+        "minLength": 1
+      },
+      "localWorkerEndpoint": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "visualBridgeDataDir": {
+        "type": "string",
+        "minLength": 1
+      },
+      "approvalStatePath": {
+        "type": "string",
+        "minLength": 1
+      },
+      "geminiConfigPath": {
+        "type": "string",
+        "minLength": 1
+      },
+      "secretsPath": {
+        "type": "string",
+        "minLength": 1
+      },
+      "unifiedArchivePath": {
+        "type": "string",
+        "minLength": 1
+      },
+      "approvalTtlMs": {
+        "type": "integer",
+        "min": 1000,
+        "max": 3600000
+      },
+      "leaseTtlMs": {
+        "type": "integer",
+        "min": 5000,
+        "max": 3600000
+      },
+      "providerEnabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "generation": {
+        "type": "object",
+        "unknownKeyPolicy": "reject",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "tokenEnv": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "min": 100,
+            "max": 180000,
+            "default": 120000
+          },
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "openai",
+              "webui",
+              "worker"
+            ],
+            "default": "openai"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 128,
+            "default": "local"
+          },
+          "style": {
+            "type": "string",
+            "maxLength": 512,
+            "default": "原创成年角色，自然光，日常穿搭"
+          },
+          "useLife": {
+            "type": "boolean",
+            "default": false
+          },
+          "width": {
+            "type": "integer",
+            "min": 256,
+            "max": 2048,
+            "default": 1024
+          },
+          "height": {
+            "type": "integer",
+            "min": 256,
+            "max": 2048,
+            "default": 1024
+          },
+          "steps": {
+            "type": "integer",
+            "min": 1,
+            "max": 80,
+            "default": 22
+          },
+          "keep": {
+            "type": "integer",
+            "min": 1,
+            "max": 20,
+            "default": 8
+          },
+          "creativeLimit": {
+            "type": "integer",
+            "min": 1,
+            "max": 100
+          },
+          "dailyLimit": {
+            "type": "integer",
+            "min": 1,
+            "max": 100,
+            "default": 6
+          },
+          "workerPort": {
+            "type": "integer",
+            "min": 0,
+            "max": 65535
+          }
+        }
+      }
+    }
+  },
+  "timeouts": {
+    "start": 5000,
+    "stop": 5000,
+    "route": 380000,
+    "command": 15000
+  }
+}

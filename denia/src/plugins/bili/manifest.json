@@ -1,0 +1,231 @@
+{
+  "id": "bili",
+  "version": "1.0.0",
+  "name": "B站联动（记忆 / 动态同步 / 每日分享）",
+  "description": "B站记忆定时刷新、动态同步推送、每日定时视频分享与管理端只读/手动触发控制台接口",
+  "enabledByDefault": false,
+  "stateSubdir": "bili",
+  "capabilities": [
+    "state:own",
+    "http:routes",
+    "status:hook",
+    "commands:owner",
+    "inbound:hook",
+    "inbound:media",
+    "session:owner",
+    "help:section",
+    "model:text",
+    "secrets"
+  ],
+  "ports": [
+    "source",
+    "background",
+    "publish",
+    "groups"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "memory": {
+        "type": "object",
+        "additionalProperties": false,
+        "default": {
+          "enabled": true,
+          "refreshIntervalMs": 600000
+        },
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "refreshIntervalMs": {
+            "type": "integer",
+            "min": 60000,
+            "max": 3600000,
+            "default": 600000
+          }
+        }
+      },
+      "dynamics": {
+        "type": "object",
+        "additionalProperties": false,
+        "default": {
+          "enabled": true,
+          "pollIntervalMs": 180000,
+          "groups": []
+        },
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "pollIntervalMs": {
+            "type": "integer",
+            "min": 60000,
+            "max": 3600000,
+            "default": 180000
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "default": []
+          }
+        }
+      },
+      "share": {
+        "type": "object",
+        "additionalProperties": false,
+        "default": {
+          "enabled": true,
+          "times": [
+            "07:00",
+            "11:00",
+            "13:00",
+            "15:00",
+            "17:00",
+            "19:00",
+            "21:00",
+            "23:00"
+          ],
+          "groups": [],
+          "gapMs": 4000,
+          "cardMode": "link",
+          "card": true
+        },
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "times": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d$"
+            },
+            "default": [
+              "07:00",
+              "11:00",
+              "13:00",
+              "15:00",
+              "17:00",
+              "19:00",
+              "21:00",
+              "23:00"
+            ]
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "default": []
+          },
+          "gapMs": {
+            "type": "integer",
+            "min": 0,
+            "max": 60000,
+            "default": 4000
+          },
+          "cardMode": {
+            "type": "string",
+            "enum": [
+              "link",
+              "miniapp",
+              "off"
+            ],
+            "default": "link"
+          },
+          "card": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "network": {
+        "type": "boolean",
+        "default": false
+      },
+      "creator": {
+        "type": "object",
+        "unknownKeyPolicy": "reject",
+        "required": [
+          "mid"
+        ],
+        "properties": {
+          "mid": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,19}$"
+          },
+          "gateway": {
+            "type": "object",
+            "unknownKeyPolicy": "reject",
+            "required": [
+              "endpoint"
+            ],
+            "properties": {
+              "endpoint": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "tokenEnv": {
+                "type": "string"
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "min": 100,
+                "max": 90000,
+                "default": 15000
+              }
+            }
+          },
+          "dailyLimit": {
+            "type": "integer",
+            "min": 1,
+            "max": 50,
+            "default": 5
+          },
+          "readPublic": {
+            "type": "boolean",
+            "default": false
+          },
+          "publish": {
+            "type": "boolean",
+            "default": false
+          },
+          "comments": {
+            "type": "boolean",
+            "default": false
+          },
+          "likes": {
+            "type": "boolean",
+            "default": false
+          },
+          "images": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "autoShare": {
+        "type": "boolean",
+        "default": false
+      }
+    }
+  },
+  "timeouts": {
+    "start": 5000,
+    "stop": 5000,
+    "route": 190000,
+    "command": 190000
+  }
+}

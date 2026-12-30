@@ -1,0 +1,16 @@
+{
+  "id":"worker","version":"1.0.0","name":"单次授权的独立文本任务","enabledByDefault":false,
+  "capabilities":["commands:owner","session:owner","help:section","status:hook","state:own","model:text"],
+  "ports":["jobDocument"],
+  "configSchema":{"type":"object","unknownKeyPolicy":"reject","properties":{
+    "hourlyLimit":{"type":"integer","min":1,"max":10,"default":3},
+    "timeoutMs":{"type":"integer","min":500,"max":300000,"default":120000},
+    "resultDays":{"type":"integer","min":1,"max":30,"default":7},
+    "gateway":{"type":"object","unknownKeyPolicy":"reject","required":["endpoint","tokenEnv","executor"],"properties":{
+      "endpoint":{"type":"string","maxLength":400},
+      "tokenEnv":{"type":"string","pattern":"^DENIA_SERVICE_[A-Z0-9_]+$"},
+      "executor":{"type":"string","enum":["claude","codex"]}
+    }}
+  }},
+  "timeouts":{"command":5000,"tick":305000}
+}

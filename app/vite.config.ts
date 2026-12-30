@@ -2,5 +2,10 @@ import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
-// 单文件产物仅为了演示时可直接双击打开；接入 Tauri 时去掉 viteSingleFile。
-export default defineConfig({ base: './', plugins: [svelte(), viteSingleFile()] });
+// Serve the single page through the loopback preview. Keep dependency notices
+// alongside it, even though the local server only needs the page itself.
+export default defineConfig({
+  base: './',
+  build: { license: { fileName: 'THIRD-PARTY.md' } },
+  plugins: [svelte(), viteSingleFile()]
+});

@@ -1,0 +1,15 @@
+{
+  "id": "ping",
+  "version": "1.0.0",
+  "name": "插件开发示例",
+  "enabledByDefault": false,
+  "capabilities": ["commands:owner", "state:own", "help:section", "status:hook"],
+  "ports": [],
+  "configSchema": {
+    "type": "object",
+    "unknownKeyPolicy": "reject",
+    "properties": {
+      "label": {"type": "string", "minLength": 1, "maxLength": 40, "default": "pong"}
+    }
+  }
+}

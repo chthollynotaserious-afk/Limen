@@ -1,0 +1,53 @@
+{
+  "id": "human-handoff",
+  "version": "1.0.0",
+  "name": "好友私聊转人工",
+  "description": "白名单好友申请、排队、主人接管、双向转发与会话静默",
+  "enabledByDefault": false,
+  "stateSubdir": "human-handoff",
+  "capabilities": [
+    "state:own",
+    "inbound:hook",
+    "inbound:media",
+    "status:hook",
+    "help:section",
+    "inbound:peer"
+  ],
+  "ports": [
+    "identity",
+    "relay"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "pendingTtlMs": {
+        "type": "integer",
+        "min": 30000,
+        "max": 7200000,
+        "default": 1800000
+      },
+      "maxTranscript": {
+        "type": "integer",
+        "min": 20,
+        "max": 1000,
+        "default": 200
+      },
+      "historyLimit": {
+        "type": "integer",
+        "min": 1,
+        "max": 50,
+        "default": 20
+      }
+    }
+  },
+  "timeouts": {
+    "start": 5000,
+    "stop": 5000,
+    "inbound": 30000
+  }
+}

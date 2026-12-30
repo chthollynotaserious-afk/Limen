@@ -1,0 +1,16 @@
+{
+  "id":"workspace","name":"文件工作区与一次性取件","version":"1.0.0","enabledByDefault":false,
+  "capabilities":["session:owner","state:own","commands:owner","inbound:hook","inbound:peer","inbound:media","help:section","status:hook"],
+  "ports":["pickup"],
+  "configSchema":{"type":"object","unknownKeyPolicy":"reject","properties":{
+    "create":{"type":"boolean","default":false},
+    "revisions":{"type":"boolean","default":false},
+    "retentionDays":{"type":"integer","min":1,"max":90,"default":7},
+    "capture":{"type":"boolean","default":false},
+    "pickup":{"type":"boolean","default":false},
+    "peers":{"type":"array","maxItems":64,"items":{"type":"string","pattern":"^private:[a-zA-Z0-9_-]{1,64}$"},"default":[]},
+    "maxMiB":{"type":"integer","min":1,"max":128,"default":50},
+    "expiryMinutes":{"type":"integer","min":1,"max":1440,"default":30}
+  }},
+  "timeouts":{"inbound":30000}
+}
